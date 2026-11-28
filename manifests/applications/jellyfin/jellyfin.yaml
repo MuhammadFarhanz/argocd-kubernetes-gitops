@@ -40,7 +40,7 @@ spec:
     spec:
       containers:
         - name: jellyfin
-          image: jellyfin/jellyfin:3.7.0
+          image: jellyfin/jellyfin:12.4
           imagePullPolicy: IfNotPresent
           resources:
             requests:
@@ -56,16 +56,16 @@ spec:
               value: "Asia/Jakarta"
           volumeMounts:
             - name: jellyfin-config
-              mountPath: /data
+              mountPath: /config
             - name: media
               mountPath: /media
-    volumes:
-      - name: jellyfin-config
-        persistentVolumeClaim:
-          claimName: jellyfin-config
-      - name: media
-        persistentVolumeClaim:
-          claimName: jellyfin-media
+      volumes:
+        - name: jellyfin-config
+          persistentVolumeClaim:
+            claimName: jellyfin-config
+        - name: media
+          persistentVolumeClaim:
+            claimName: jellyfin-media
 ---
 apiVersion: v1
 kind: Service
