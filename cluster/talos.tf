@@ -47,6 +47,11 @@ variable "talos_image_factory_id" {
   description = "The schematic hash from Talos Image Factory"
 }
 
+variable "talos_image_factory_id_with_i915" {
+  type        = string
+  description = "The schematic hash from Talos Image Factory With i915 addons for gpu passthrough"
+}
+
 variable "nodes" {
   description = "List of nodes and their configurations"
   type = list(object({
@@ -100,6 +105,16 @@ resource "proxmox_virtual_environment_vm" "talos" {
   machine     = "q35"
   bios        = "ovmf"
 
+ dynamic "hostpci" {
+    for_each = each.key == "talos-worker1" ? [1] : []
+    content {
+      device = "hostpci0"
+      id     = "0000:00:02.0"
+      pcie   = false
+      rombar = true
+      xvga   = false
+    }
+  }
   efi_disk {
     datastore_id      = "local" # Where to save the tiny EFI vars file
     file_format       = "raw"   # Standard format for EFI vars
@@ -199,12 +214,60 @@ resource "talos_machine_configuration_apply" "cp" {
   node                        = local.control_node_ip
 }
 
+# resource "talos_machine_configuration_apply" "worker" {
+#   for_each                    = { for node in var.nodes : node.hostname => node if node.type == "worker" }
+#   depends_on                  = [proxmox_virtual_environment_vm.talos]
+#   client_configuration        = talos_machine_secrets.machine_secrets.client_configuration
+#   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
+#   node                        = each.value.ip
+# }
+
 resource "talos_machine_configuration_apply" "worker" {
   for_each                    = { for node in var.nodes : node.hostname => node if node.type == "worker" }
   depends_on                  = [proxmox_virtual_environment_vm.talos]
   client_configuration        = talos_machine_secrets.machine_secrets.client_configuration
   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
   node                        = each.value.ip
+
+config_patches = each.key == "talos-worker1" ? [
+    yamlencode({
+      machine = {
+        install = {
+          image = "factory.talos.dev/installer/${var.talos_image_factory_id_with_i915}:v${var.talos_version}"
+        }
+        kernel = {
+          modules = [
+            { name = "i915" }
+          ]
+        }
+        network = {
+          interfaces = [
+            {
+              interface = "ens18"
+              addresses = ["${each.value.ip}/24"]
+              routes = [
+                {
+                  network = "0.0.0.0/0"
+                  gateway = "192.168.1.1"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }),
+    <<-EOT
+    apiVersion: v1alpha1
+    kind: HostnameConfig
+    $patch: delete
+    EOT
+    ,
+    <<-EOT
+    apiVersion: v1alpha1
+    kind: HostnameConfig
+    hostname: talos-worker1
+    EOT
+  ] : null
 }
 
 data "talos_client_configuration" "client_config" {
