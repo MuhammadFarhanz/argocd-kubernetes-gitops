@@ -51,8 +51,8 @@ spec:
               cpu: "250m"
               memory: "512Mi"
             limits:
-              cpu: "2000m"
-              memory: "4Gi"
+              cpu: "1500m"
+              memory: "2Gi"
           ports:
             - containerPort: 4533
           env:
@@ -61,15 +61,15 @@ spec:
           volumeMounts:
             - name: jellyfin-config
               mountPath: /config
-            - name: media
-              mountPath: /media
+            - name: data
+              mountPath: /data
             - name: dri
               mountPath: /dev/dri
       volumes:
         - name: jellyfin-config
           persistentVolumeClaim:
             claimName: jellyfin-config
-        - name: media
+        - name: data
           persistentVolumeClaim:
             claimName: jellyfin-media
         - name: dri
