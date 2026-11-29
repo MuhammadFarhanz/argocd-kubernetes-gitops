@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: jellyfin-media
+  name: media-data
 spec:
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   storageClassName: longhorn
   resources:
     requests:
@@ -59,6 +59,8 @@ spec:
               mountPath: /config
             - name: media
               mountPath: /media
+          nodeSelector:
+            - kubernetes.io/hostname: talos-worker1
       volumes:
         - name: jellyfin-config
           persistentVolumeClaim:
