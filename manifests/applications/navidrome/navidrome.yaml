@@ -42,12 +42,14 @@ spec:
         runAsUser: 1000
         runAsGroup: 1000
         fsGroup: 1000
+      nodeSelector:
+        kubernetes.io/hostname: talos-worker1
       containers:
         - name: navidrome
           image: navidrome/navidrome:0.64.2
           imagePullPolicy: IfNotPresent
-          nodeSelector:
-            kubernetes.io/hostname: talos-worker1
+          # nodeSelector:
+          #   kubernetes.io/hostname: talos-worker1
           resources:
             requests:
               cpu: "100m"
