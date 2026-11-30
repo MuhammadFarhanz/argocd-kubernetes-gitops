@@ -61,8 +61,6 @@ spec:
           volumeMounts:
             - name: jellyfin-config
               mountPath: /config
-            - name: jellyfin-config
-              mountPath: /cache
             - name: data
               mountPath: /data
             - name: dri
