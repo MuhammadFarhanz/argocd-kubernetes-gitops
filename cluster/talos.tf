@@ -131,7 +131,7 @@ resource "proxmox_virtual_environment_vm" "talos" {
     interface    = "virtio0"
     iothread     = true
     discard      = "on"
-    size         = 20
+    size         = 40
   }
 
   initialization {
@@ -229,45 +229,75 @@ resource "talos_machine_configuration_apply" "worker" {
   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
   node                        = each.value.ip
 
-config_patches = each.key == "talos-worker1" ? [
-    yamlencode({
-      machine = {
-        install = {
-          image = "factory.talos.dev/installer/${var.talos_image_factory_id_with_i915}:v${var.talos_version}"
+//PCI passthrough workarounds(Gpu). ik this is ugly, i should've installed the i915 addon when creating the image
+  config_patches = concat(
+    [
+      <<-EOT
+      apiVersion: v1alpha1
+      kind: UserVolumeConfig
+      name: longhorn
+      provisioning:
+        diskSelector:
+          match: disk.dev_path == '/dev/vdb'
+        minSize: 400GB
+      EOT
+      ,
+      yamlencode({
+        machine = {
+          kubelet = {
+            extraMounts = [
+              {
+                destination = "/var/mnt/longhorn"
+                type        = "bind"
+                source      = "/var/mnt/longhorn"
+                options     = ["bind", "rshared", "rw"]
+              }
+            ]
+          }
         }
-        kernel = {
-          modules = [
-            { name = "i915" }
-          ]
+      })
+    ],
+    each.key == "talos-worker1" ? [
+      yamlencode({
+        machine = {
+          install = {
+            image           = "factory.talos.dev/installer/e2ce2dbec51aef848abbf92bfb5991d51fe5a6537f2947bb34862d4ec204a2be:v${var.talos_version}"
+            extraKernelArgs = ["talos.dashboard.disabled=1"]
+          }
+          kernel = {
+            modules = [
+              { name = "i915" }
+            ]
+          }
+          network = {
+            interfaces = [
+              {
+                interface = "ens18"
+                addresses = ["${each.value.ip}/24"]
+                routes = [
+                  {
+                    network = "0.0.0.0/0"
+                    gateway = "192.168.1.1"
+                  }
+                ]
+              }
+            ]
+          }
         }
-        network = {
-          interfaces = [
-            {
-              interface = "ens18"
-              addresses = ["${each.value.ip}/24"]
-              routes = [
-                {
-                  network = "0.0.0.0/0"
-                  gateway = "192.168.1.1"
-                }
-              ]
-            }
-          ]
-        }
-      }
-    }),
-    <<-EOT
-    apiVersion: v1alpha1
-    kind: HostnameConfig
-    $patch: delete
-    EOT
-    ,
-    <<-EOT
-    apiVersion: v1alpha1
-    kind: HostnameConfig
-    hostname: talos-worker1
-    EOT
-  ] : null
+      }),
+      <<-EOT
+      apiVersion: v1alpha1
+      kind: HostnameConfig
+      $patch: delete
+      EOT
+      ,
+      <<-EOT
+      apiVersion: v1alpha1
+      kind: HostnameConfig
+      hostname: talos-worker1
+      EOT
+    ] : []
+)
 }
 
 data "talos_client_configuration" "client_config" {
