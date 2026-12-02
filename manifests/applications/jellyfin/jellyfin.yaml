@@ -72,10 +72,10 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: jellyfin-media
-        - name: dri
-          hostPath:
-            path: /dev/dri
-            type: Directory
+        # - name: dri
+        #   hostPath:
+        #     path: /dev/dri
+        #     type: Directory
 ---
 apiVersion: v1
 kind: Service
