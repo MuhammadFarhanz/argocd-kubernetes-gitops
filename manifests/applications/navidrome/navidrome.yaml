@@ -112,7 +112,6 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: navidrome-tailscale
-  namespace: media
 spec:
   ingressClassName: tailscale
   defaultBackend:
