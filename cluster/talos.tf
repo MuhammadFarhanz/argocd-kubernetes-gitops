@@ -174,26 +174,6 @@ data "talos_machine_configuration" "cp" {
   machine_secrets    = talos_machine_secrets.machine_secrets.machine_secrets
   talos_version      = "v${var.talos_version}"
   kubernetes_version = "v${var.kubernetes_version}"
-
-  # config_patches = [
-  #   yamlencode({
-  #     cluster = {
-  #       network = {
-  #         cni = {
-  #           name = "none"
-  #         }
-          
-  #       }
-  #     }
-  #   }),
-    # yamlencode({
-    #   cluster = {
-    #     proxy = {
-    #       disable = true
-    #     }
-    #   }
-    # })
-  # ]
 }
 
 data "talos_machine_configuration" "worker" {
@@ -213,14 +193,6 @@ resource "talos_machine_configuration_apply" "cp" {
   machine_configuration_input = data.talos_machine_configuration.cp.machine_configuration
   node                        = local.control_node_ip
 }
-
-# resource "talos_machine_configuration_apply" "worker" {
-#   for_each                    = { for node in var.nodes : node.hostname => node if node.type == "worker" }
-#   depends_on                  = [proxmox_virtual_environment_vm.talos]
-#   client_configuration        = talos_machine_secrets.machine_secrets.client_configuration
-#   machine_configuration_input = data.talos_machine_configuration.worker.machine_configuration
-#   node                        = each.value.ip
-# }
 
 resource "talos_machine_configuration_apply" "worker" {
   for_each                    = { for node in var.nodes : node.hostname => node if node.type == "worker" }
@@ -261,7 +233,7 @@ resource "talos_machine_configuration_apply" "worker" {
       yamlencode({
         machine = {
           install = {
-            image           = "factory.talos.dev/installer/e2ce2dbec51aef848abbf92bfb5991d51fe5a6537f2947bb34862d4ec204a2be:v${var.talos_version}"
+            image           = "factory.talos.dev/installer/${var.talos_image_factory_id_with_i915}:v${var.talos_version}"
             extraKernelArgs = ["talos.dashboard.disabled=1"]
           }
           kernel = {
