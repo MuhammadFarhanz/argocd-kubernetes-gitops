@@ -17,7 +17,7 @@ spec:
           - $values/manifests/infra/metallb/values.yaml
     - repoURL: https://github.com/MuhammadFarhanz/argocd-kubernetes-gitops.git
       targetRevision: main
-      path: manifest/infra/metallb/config
+      path: manifests/infra/metallb/config
       ref: values
   syncPolicy:
     automated:
