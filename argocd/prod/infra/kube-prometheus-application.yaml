@@ -16,7 +16,7 @@
 #       targetRevision: 86.2.3
 #       helm:
 #         valueFiles:
-#           - $values/charts/infra/kube-prometheus/values-prod.yaml # Relative path from repo root
+#           - $values/manifests/infra/kube-prometheus/values-prod.yaml # Relative path from repo root
 #     - repoURL: https://github.com/MuhammadFarhanz/argocd-kubernetes-gitops.git
 #       targetRevision: main
 #       ref: values # Reference for $values
