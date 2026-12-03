@@ -20,7 +20,7 @@ terraform {
 locals {
   node_ips        = [for node in var.nodes : node.ip]
   control_node_ip = local.node_ips[0]
-  
+
   cluster_endpoint = "https://${local.control_node_ip}:6443"
 }
 
@@ -323,5 +323,4 @@ resource "local_file" "talosconfig" {
   filename = "${pathexpand("~")}/.talos/config"
 
   file_permission = "0600"
-}                          
-                                                                                           
+}
