@@ -234,7 +234,6 @@ resource "talos_machine_configuration_apply" "worker" {
         machine = {
           install = {
             image           = "factory.talos.dev/installer/${var.talos_image_factory_id_with_i915}:v${var.talos_version}"
-            extraKernelArgs = ["talos.dashboard.disabled=1"]
           }
           kernel = {
             modules = [
