@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - storage.yaml
+  - navidrome.yaml
+  - lidarr.yaml
+  - qbittorrent-music.yaml
+  - slskd.yaml
+replicas:
+  - name: navidrome
+    count: 1
+  - name: lidarr
+    count: 1
+  - name: qbittorrent-music
+    count: 1
+  - name: slskd
+    count: 1

@@ -35,7 +35,7 @@ spec:
           command:
             - sh
             - -c
-            - mkdir -p /music/downloads/soulseek/incomplete && chown -R 1000:1000 /music/downloads/soulseek
+            - mkdir -p /music/downloads/soulseek /music/downloads/soulseek-incomplete && chown -R 1000:1000 /music/downloads/soulseek /music/downloads/soulseek-incomplete
           # root is needed to chown the shared volume; the main container
           # still runs as 1000.
           securityContext:
@@ -68,7 +68,7 @@ spec:
             - name: SLSKD_DOWNLOADS_DIR
               value: "/music/downloads/soulseek"
             - name: SLSKD_INCOMPLETE_DIR
-              value: "/music/downloads/soulseek/incomplete"
+              value: "/music/downloads/soulseek-incomplete"
             - name: SLSKD_SLSK_LISTEN_PORT
               value: "50300"
           volumeMounts:
