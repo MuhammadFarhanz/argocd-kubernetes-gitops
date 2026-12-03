@@ -6,3 +6,5 @@ speaker:
           - matchExpressions:
               - key: node-role.kubernetes.io/control-plane
                 operator: DoesNotExist
+frrk8s:
+  enabled: false
