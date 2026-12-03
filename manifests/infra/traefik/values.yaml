@@ -1,4 +1,10 @@
 # values.yaml
+# Use the internal-CA wildcard cert for every HTTPS router that does not
+# define its own TLS secret. Created by cert-manager in this namespace.
+tlsStore:
+  default:
+    defaultCertificate:
+      secretName: wildcard-nip-tls
 ingressRoute:
   dashboard:
     enabled: true

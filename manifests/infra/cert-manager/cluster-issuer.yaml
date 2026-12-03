@@ -31,3 +31,26 @@ metadata:
 spec:
   ca:
     secretName: homelab-root-ca-secret
+---
+# Wildcard certificate for all LAN services using *.nip.io.
+# Traefik uses this as its default TLS certificate (see
+# manifests/infra/traefik/values.yaml).
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: wildcard-nip
+  namespace: traefik
+spec:
+  secretName: wildcard-nip-tls
+  duration: 2160h # 90 days
+  renewBefore: 360h # 15 days
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: homelab-ca-issuer
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - "*.192.168.1.240.nip.io"
+    - "192.168.1.240.nip.io"
