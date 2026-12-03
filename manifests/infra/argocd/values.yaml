@@ -1,0 +1,79 @@
+# Argo CD is self-managed by the `argocd` Application
+# (argocd/prod/infra/argocd.yaml) using the argo-cd Helm chart.
+#
+# Keep the existing argocd-cm / argocd-cmd-params-cm / argocd-rbac-cm and
+# secrets. This avoids changing the resource tracking method, URL, admin
+# password or Redis password while adopting the existing installation.
+configs:
+  cm:
+    create: false
+  params:
+    create: false
+  rbac:
+    create: false
+  secret:
+    createSecret: false
+
+controller:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi
+  extraArgs:
+    - --operation-processors=2
+  env:
+    - name: GOMEMLIMIT
+      value: 640MiB
+
+repoServer:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 768Mi
+  env:
+    - name: GOMEMLIMIT
+      value: 640MiB
+
+server:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi
+  env:
+    - name: GOMEMLIMIT
+      value: 192MiB
+
+redis:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  # The existing secret already contains the "auth" key.
+  existingSecret: argocd-redis
+
+redisSecretInit:
+  # Do not rotate the existing Redis password during adoption.
+  enabled: false
+
+# No SSO is configured, so Dex is not needed.
+dex:
+  enabled: false
+
+# Notifications are not configured.
+notifications:
+  enabled: false
+
+# No ApplicationSets exist. Keep the Deployment but run zero pods.
+applicationSet:
+  replicas: 0
