@@ -17,4 +17,4 @@ proxyConfig:
   defaultTags: "tag:k8s"
 
 apiServerProxyConfig:
-  mode: "false"
+  mode: "true"
