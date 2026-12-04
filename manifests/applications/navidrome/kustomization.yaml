@@ -10,8 +10,8 @@ replicas:
   - name: navidrome
     count: 1
   - name: lidarr
-    count: 1
+    count: 0
   - name: qbittorrent-music
-    count: 1
+    count: 0
   - name: slskd
     count: 1
