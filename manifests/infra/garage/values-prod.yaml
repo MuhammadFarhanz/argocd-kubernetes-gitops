@@ -1,0 +1,52 @@
+# Garage S3-compatible object storage.
+# Single-node deployment for the homelab; the chart runs Garage with
+# --single-node and replication_factor = 1.
+garage:
+  singleNode: true
+  replicationFactor: 1
+  dbEngine: lmdb
+  s3:
+    api:
+      region: garage
+      # Path-style access is used at the ingress host below, e.g.
+      # https://garage.192.168.1.240.nip.io/<bucket>/<key>.
+      rootDomain: ".s3.garage.192.168.1.240.nip.io"
+
+deployment:
+  kind: StatefulSet
+  replicaCount: 1
+  podManagementPolicy: OrderedReady
+
+persistence:
+  enabled: true
+  meta:
+    storageClass: longhorn
+    size: 2Gi
+  data:
+    storageClass: longhorn
+    size: 50Gi
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 1Gi
+
+ingress:
+  s3:
+    api:
+      enabled: true
+      className: traefik
+      annotations:
+        cert-manager.io/cluster-issuer: homelab-ca-issuer
+      hosts:
+        - host: garage.192.168.1.240.nip.io
+          paths:
+            - path: /
+              pathType: Prefix
+      tls:
+        - secretName: garage-tls
+          hosts:
+            - garage.192.168.1.240.nip.io
