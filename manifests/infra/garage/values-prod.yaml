@@ -24,7 +24,7 @@ persistence:
     size: 2Gi
   data:
     storageClass: longhorn
-    size: 50Gi
+    size: 20Gi
 
 resources:
   requests:
