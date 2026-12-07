@@ -103,6 +103,7 @@ externalSecret:
   path: /nihonprep
   targetName: nihonprep-secret
 
-# Set to [{name: ghcr-pull}] if the GHCR packages are private. Making the
-# packages public in GitHub is the simpler option.
-imagePullSecrets: []
+# The GHCR packages are private; the cluster pulls them with this secret.
+# Created out-of-band with `kubectl create secret docker-registry ghcr-pull ...`.
+imagePullSecrets:
+  - name: ghcr-pull
