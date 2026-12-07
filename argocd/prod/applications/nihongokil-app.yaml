@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: nihonprep
+  name: nihongokil
   namespace: argocd
   finalizers:
     - resources-finalizer.argocd.argoproj.io
@@ -10,13 +10,13 @@ spec:
   source:
     repoURL: https://github.com/MuhammadFarhanz/argocd-kubernetes-gitops.git
     targetRevision: main
-    path: manifests/applications/nihonprep
+    path: manifests/applications/nihongokil
     helm:
       valueFiles:
         - values.yaml
   destination:
     server: https://kubernetes.default.svc
-    namespace: nihonprep
+    namespace: nihongokil
   syncPolicy:
     automated:
       prune: true
