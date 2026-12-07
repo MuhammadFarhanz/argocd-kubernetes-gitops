@@ -5,7 +5,7 @@ frontend:
   replicaCount: 1
   image:
     repository: ghcr.io/muhammadfarhanz/nihongokil-frontend
-    tag: 433d762154afe88ef53fc30b8dc4649d93678089
+    tag: 92ae4869a27acb385d64804a6ea0a2cd4f65b347
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -18,14 +18,13 @@ frontend:
     limits:
       cpu: 500m
       memory: 512Mi
-
 backend:
   # The backend runs the embedded Goose migrations at startup, so keep this at
   # 1 replica unless a migration/session lock is added.
   replicaCount: 1
   image:
     repository: ghcr.io/muhammadfarhanz/nihongokil-backend
-    tag: 433d762154afe88ef53fc30b8dc4649d93678089
+    tag: 92ae4869a27acb385d64804a6ea0a2cd4f65b347
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -41,7 +40,6 @@ backend:
   env:
     COOKIE_SECURE: "true"
     PAYMENT_SIMULATION_MODE: "true"
-
 database:
   enabled: true
   name: nihongokil-db
@@ -58,7 +56,6 @@ database:
     limits:
       cpu: "1"
       memory: 1Gi
-
 redis:
   # Used for caching and rate limiting. The backend degrades gracefully when
   # Redis is unavailable, so this can be disabled if you prefer.
@@ -73,21 +70,18 @@ redis:
     limits:
       cpu: 250m
       memory: 128Mi
-
 # S3-compatible object storage for audio (Garage runs in the "garage" namespace).
 s3:
   endpoint: http://garage.garage.svc.cluster.local:3900
   publicEndpoint: https://garage.192.168.1.240.nip.io
   bucket: nihongo-audio
   region: garage
-
 ingress:
   enabled: true
   className: traefik
   # Traefik uses the wildcard *.192.168.1.240.nip.io certificate by default.
   host: nihongokil.192.168.1.240.nip.io
   annotations: {}
-
 # Secrets are synced from Infisical via the shared ClusterSecretStore.
 # Required keys under the configured path (default /nihongokil):
 #   JWT_SECRET
@@ -102,7 +96,6 @@ externalSecret:
   secretStore: infisical-infra
   path: /nihongokil
   targetName: nihongokil-secret
-
 # The GHCR packages are private; the cluster pulls them with this secret.
 # Created out-of-band with `kubectl create secret docker-registry ghcr-pull ...`.
 imagePullSecrets:
