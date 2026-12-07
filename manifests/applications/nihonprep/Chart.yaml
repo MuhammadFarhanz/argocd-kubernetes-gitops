@@ -1,0 +1,6 @@
+apiVersion: v2
+name: nihonprep
+description: NihonPrep CBT platform (SvelteKit frontend + Go backend + CNPG Postgres + Redis)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

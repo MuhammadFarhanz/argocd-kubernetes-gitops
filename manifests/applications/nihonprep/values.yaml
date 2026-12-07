@@ -1,0 +1,108 @@
+# Overrides for the NihonPrep workloads.
+# The image tags below are bumped automatically by the app repo CI
+# (MuhammadFarhanz/nihonprep -> .github/workflows/ci.yml) on every main build.
+frontend:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/muhammadfarhanz/nihonprep-frontend
+    tag: be1784a4fdfbaddf05588fe9178182093eb07b32
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 3000
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  # The backend runs the embedded Goose migrations at startup, so keep this at
+  # 1 replica unless a migration/session lock is added.
+  replicaCount: 1
+  image:
+    repository: ghcr.io/muhammadfarhanz/nihonprep-backend
+    tag: be1784a4fdfbaddf05588fe9178182093eb07b32
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8080
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: "1"
+      memory: 512Mi
+  env:
+    COOKIE_SECURE: "true"
+    PAYMENT_SIMULATION_MODE: "true"
+
+database:
+  enabled: true
+  name: nihonprep-db
+  instances: 1
+  databaseName: nihongo_cbt
+  owner: cbt_user
+  storage:
+    size: 5Gi
+    storageClass: longhorn
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+redis:
+  # Used for caching and rate limiting. The backend degrades gracefully when
+  # Redis is unavailable, so this can be disabled if you prefer.
+  enabled: true
+  image: redis:7-alpine
+  service:
+    port: 6379
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+# S3-compatible object storage for audio (Garage runs in the "garage" namespace).
+s3:
+  endpoint: http://garage.garage.svc.cluster.local:3900
+  publicEndpoint: https://garage.192.168.1.240.nip.io
+  bucket: nihongo-audio
+  region: garage
+
+ingress:
+  enabled: true
+  className: traefik
+  # Traefik uses the wildcard *.192.168.1.240.nip.io certificate by default.
+  host: nihonprep.192.168.1.240.nip.io
+  annotations: {}
+
+# Secrets are synced from Infisical via the shared ClusterSecretStore.
+# Required keys under the configured path (default /nihonprep):
+#   JWT_SECRET
+#   R2_ACCESS_KEY_ID
+#   R2_SECRET_ACCESS_KEY
+# Optional:
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REDIRECT_URL
+#   MIDTRANS_SERVER_KEY, MIDTRANS_IS_PRODUCTION
+#   XENDIT_CALLBACK_TOKEN, XENDIT_SECRET_KEY
+externalSecret:
+  enabled: true
+  secretStore: infisical-infra
+  path: /nihonprep
+  targetName: nihonprep-secret
+
+# Set to [{name: ghcr-pull}] if the GHCR packages are private. Making the
+# packages public in GitHub is the simpler option.
+imagePullSecrets: []

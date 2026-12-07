@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-fe
+  labels:
+    app: {{ .Release.Name }}-fe
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    release: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.frontend.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-fe
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-fe
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.frontend.service.targetPort }}
+          env:
+            # adapter-node needs the public origin for cookies/CSRF handling.
+            - name: ORIGIN
+              value: "https://{{ .Values.ingress.host }}"
+            - name: PORT
+              value: {{ .Values.frontend.service.targetPort | quote }}
+            # The SvelteKit /api/[...path] route proxies requests to the backend.
+            - name: INTERNAL_API_URL
+              value: "http://{{ .Release.Name }}-be:{{ .Values.backend.service.port }}"
+            # Audio uploads pass through this pod, so raise the default 512K cap.
+            - name: BODY_SIZE_LIMIT
+              value: "50M"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
