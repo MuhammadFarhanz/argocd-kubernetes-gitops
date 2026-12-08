@@ -1,5 +1,50 @@
-longhorn:
-  preUpgradeChecker:
-    jobEnabled: false
-  persistence:
-    defaultClassReplicaCount: 1
+# Longhorn values for the homelab cluster.
+#
+# The cluster is small (3x 4 GiB nodes), so the defaults are too heavy: the
+# manager pods ran with no resource requests at all (QoS BestEffort) and were
+# the first Pods SIGKILLed (exit 137) whenever a node came under memory
+# pressure. Requests/limits below give the control-plane Pods Burstable QoS so
+# the kernel OOM killer does not target them first.
+preUpgradeChecker:
+  jobEnabled: false
+
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 1
+
+defaultSettings:
+  # Single replica everywhere: the nodes are too small for replicated volumes.
+  defaultReplicaCount: 1
+  storageOverProvisioningPercentage: 100
+  storageMinimalAvailablePercentage: 25
+
+longhornManager:
+  # Roll one node at a time. The chart default ("100% unavailable") stops every
+  # manager before starting the replacements.
+  updateStrategy:
+    rollingUpdate:
+      maxUnavailable: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+longhornGlobalManager:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 30m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+longhornUI:
+  replicas: 1
+
+csi:
+  attacherReplicaCount: 1
+  provisionerReplicaCount: 1
+  resizerReplicaCount: 1
+  snapshotterReplicaCount: 1
