@@ -1,10 +1,3 @@
-# Longhorn values for the homelab cluster.
-#
-# The cluster is small (3x 4 GiB nodes), so the defaults are too heavy: the
-# manager pods ran with no resource requests at all (QoS BestEffort) and were
-# the first Pods SIGKILLed (exit 137) whenever a node came under memory
-# pressure. Requests/limits below give the control-plane Pods Burstable QoS so
-# the kernel OOM killer does not target them first.
 preUpgradeChecker:
   jobEnabled: false
 
@@ -13,20 +6,13 @@ persistence:
   defaultClassReplicaCount: 1
 
 defaultSettings:
-  # Single replica everywhere: the nodes are too small for replicated volumes.
   defaultReplicaCount: 1
   storageOverProvisioningPercentage: 100
   storageMinimalAvailablePercentage: 25
-  # Longhorn creates the CSI sidecars and the longhorn-csi-plugin DaemonSet
-  # itself (not through the Helm chart), and gives them no resource requests by
-  # default. That makes them BestEffort and the first Pods the kernel OOM killer
-  # picks on this small cluster. This setting is a JSON string of
-  # Kubernetes ResourceRequirements keyed by component.
+
   systemManagedCSIComponentsResourceLimits: '{"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"csi-provisioner":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"csi-resizer":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"csi-snapshotter":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"50m","memory":"64Mi"},"limits":{"memory":"256Mi"}},"node-driver-registrar":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"64Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"64Mi"}}}'
 
 longhornManager:
-  # Roll one node at a time. The chart default ("100% unavailable") stops every
-  # manager before starting the replacements.
   updateStrategy:
     rollingUpdate:
       maxUnavailable: 1
