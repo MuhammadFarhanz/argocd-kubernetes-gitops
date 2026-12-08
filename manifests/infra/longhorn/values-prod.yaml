@@ -22,7 +22,7 @@ defaultSettings:
   # default. That makes them BestEffort and the first Pods the kernel OOM killer
   # picks on this small cluster. This setting is a JSON string of
   # Kubernetes ResourceRequirements keyed by component.
-  systemManagedCSIComponentsResourceLimits: '{"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"128Mi"}},"csi-provisioner":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"128Mi"}},"csi-resizer":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"128Mi"}},"csi-snapshotter":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"128Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"50m","memory":"64Mi"},"limits":{"memory":"256Mi"}},"node-driver-registrar":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"64Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"64Mi"}}}'
+  systemManagedCSIComponentsResourceLimits: '{"csi-attacher":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"csi-provisioner":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"csi-resizer":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"csi-snapshotter":{"requests":{"cpu":"20m","memory":"32Mi"},"limits":{"memory":"256Mi"}},"longhorn-csi-plugin":{"requests":{"cpu":"50m","memory":"64Mi"},"limits":{"memory":"256Mi"}},"node-driver-registrar":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"64Mi"}},"longhorn-liveness-probe":{"requests":{"cpu":"10m","memory":"32Mi"},"limits":{"memory":"64Mi"}}}'
 
 longhornManager:
   # Roll one node at a time. The chart default ("100% unavailable") stops every
