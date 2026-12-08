@@ -1,4 +1,25 @@
+# MetalLB in L2 mode. The speaker on each worker announces the VIPs
+# (192.168.1.240 for Traefik, .241 for slskd).
+#
+# The chart defaults both components to no requests at all, which makes them
+# BestEffort. Talos' OOM controller kills BestEffort pods first, so MetalLB was
+# SIGKILLed repeatedly under memory pressure and the controller kept failing
+# its liveness probe. Give them small requests so they are Burstable.
+controller:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
 speaker:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
   affinity:
     nodeAffinity:
       requiredDuringSchedulingIgnoredDuringExecution:
