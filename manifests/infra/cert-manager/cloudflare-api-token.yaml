@@ -1,0 +1,20 @@
+# Cloudflare API token used by cert-manager for DNS-01 challenges.
+# Add CLOUDFLARE_API_TOKEN to Infisical (project kubernetes-infra, env prod)
+# with Zone:DNS:Edit permission for the cocote.my.id zone.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: cloudflare-api-token
+  namespace: cert-manager
+spec:
+  refreshInterval: 1h
+  secretStoreRef:
+    name: infisical-infra
+    kind: ClusterSecretStore
+  target:
+    name: cloudflare-api-token
+    creationPolicy: Owner
+  data:
+    - secretKey: api-token
+      remoteRef:
+        key: CLOUDFLARE_API_TOKEN

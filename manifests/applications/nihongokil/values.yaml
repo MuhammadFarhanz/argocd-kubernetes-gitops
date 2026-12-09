@@ -93,7 +93,7 @@ ingress:
   tls:
     enabled: true
     secretName: nihongokil-public-tls
-    issuer: homelab-ca-issuer
+    issuer: letsencrypt-prod
   annotations: {}
 # Secrets are synced from Infisical via the shared ClusterSecretStore.
 # Required keys under the configured path (default /nihongokil):

@@ -23,7 +23,8 @@ spec:
       targetRevision: main
       path: manifests/infra/cert-manager
       directory:
-        include: cluster-issuer.yaml
+        include: "*.yaml"
+        exclude: "values-*.yaml"
   syncPolicy:
     automated:
       prune: true
