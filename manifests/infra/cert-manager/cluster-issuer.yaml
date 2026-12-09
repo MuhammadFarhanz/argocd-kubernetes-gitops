@@ -65,13 +65,15 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: farhan.lagi.tidur@gmail.com
+    # Intentionally no contact email in Git. Let's Encrypt expiry notices are
+    # disabled; add a non-personal role address here if you want them.
     privateKeySecretRef:
       name: letsencrypt-prod-account-key
     solvers:
       - dns01:
           cloudflare:
-            email: farhan.lagi.tidur@gmail.com
+            # The API token is scoped to Zone:DNS:Edit, so no account email is
+            # needed here.
             apiTokenSecretRef:
               name: cloudflare-api-token
               key: api-token
