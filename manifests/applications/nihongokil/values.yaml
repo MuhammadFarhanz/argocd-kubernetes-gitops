@@ -40,14 +40,10 @@ backend:
   env:
     COOKIE_SECURE: "true"
     PAYMENT_SIMULATION_MODE: "true"
-    # Non-secret Cloudflare Email Service settings. The API token itself is
-    # pulled from Infisical via the ExternalSecret as
-    # CLOUDFLARE_EMAIL_API_TOKEN (see the required keys below).
-    #
-    # Cloudflare Email Sending on the Workers Free plan only delivers to
-    # verified destination addresses. Real signup emails require Workers Paid;
-    # otherwise the backend returns HTTP 503 and rolls the signup back.
-    CLOUDFLARE_ACCOUNT_ID: "a68bfd7ebc3563b742e7d01c4047bbe0"
+    # Resend sender settings. The API token itself is pulled from Infisical
+    # via the ExternalSecret as RESEND_EMAIL_API_TOKEN (see the required keys
+    # below). MAIL_FROM must use a domain verified in Resend; if sending fails,
+    # the backend rolls the signup back and returns HTTP 503.
     MAIL_FROM: "no-reply@cocote.my.id"
     MAIL_FROM_NAME: "Nihongokil"
 database:
@@ -110,7 +106,7 @@ ingress:
 #   JWT_SECRET
 #   R2_ACCESS_KEY_ID
 #   R2_SECRET_ACCESS_KEY
-#   CLOUDFLARE_EMAIL_API_TOKEN  (API token with "Email Sending: Edit")
+#   RESEND_EMAIL_API_TOKEN      (Resend API key with send permission)
 # Optional:
 #   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 #   (GOOGLE_REDIRECT_URL is derived from ingress.publicHost in the deployment;
