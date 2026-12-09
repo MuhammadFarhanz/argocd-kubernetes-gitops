@@ -1,44 +1,44 @@
-frontend:
-  replicaCount: 0
-  image:
-    repository: ghcr.io/muhammadfarhanz/twitter-frontend
-    tag: 19df47b77256869fc022cc6010bf62666d7eae3c
-    pullPolicy: IfNotPresent
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 3000
-  # Next.js inlines NEXT_PUBLIC_* variables at build time. The current image
-  # falls back to http://localhost:8000, so rebuild it with this value set.
-  apiUrl: http://twitter.192.168.1.240.nip.io
-backend:
-  replicaCount: 0
-  image:
-    repository: ghcr.io/muhammadfarhanz/twitter-backend
-    tag: 4f91c4b2ddf9ae37043d4b11b91e151069f7d079
-    pullPolicy: IfNotPresent
-  service:
-    type: ClusterIP
-    port: 80
-    targetPort: 8000
-database:
-  enabled: true
-  name: twitter-db
-  instances: 1
-  databaseName: twitter
-  owner: twitter
-  storage:
-    size: 5Gi
-    storageClass: longhorn
-  resources:
-    requests:
-      cpu: 100m
-      memory: 256Mi
-    limits:
-      cpu: "1"
-      memory: 1Gi
-ingress:
-  enabled: true
-  className: traefik
-  host: twitter.192.168.1.240.nip.io
-  annotations: {}
+# frontend:
+#   replicaCount: 0
+#   image:
+#     repository: ghcr.io/muhammadfarhanz/twitter-frontend
+#     tag: 19df47b77256869fc022cc6010bf62666d7eae3c
+#     pullPolicy: IfNotPresent
+#   service:
+#     type: ClusterIP
+#     port: 80
+#     targetPort: 3000
+#   # Next.js inlines NEXT_PUBLIC_* variables at build time. The current image
+#   # falls back to http://localhost:8000, so rebuild it with this value set.
+#   apiUrl: http://twitter.192.168.1.240.nip.io
+# backend:
+#   replicaCount: 0
+#   image:
+#     repository: ghcr.io/muhammadfarhanz/twitter-backend
+#     tag: 4f91c4b2ddf9ae37043d4b11b91e151069f7d079
+#     pullPolicy: IfNotPresent
+#   service:
+#     type: ClusterIP
+#     port: 80
+#     targetPort: 8000
+# database:
+#   enabled: true
+#   name: twitter-db
+#   instances: 1
+#   databaseName: twitter
+#   owner: twitter
+#   storage:
+#     size: 5Gi
+#     storageClass: longhorn
+#   resources:
+#     requests:
+#       cpu: 100m
+#       memory: 256Mi
+#     limits:
+#       cpu: "1"
+#       memory: 1Gi
+# ingress:
+#   enabled: true
+#   className: traefik
+#   host: twitter.192.168.1.240.nip.io
+#   annotations: {}

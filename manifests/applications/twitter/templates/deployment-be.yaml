@@ -1,25 +1,36 @@
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: {{ .Release.Name }}-be-deployment
-  labels:
-    app: twitter-be
-    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
-    release: {{ .Release.Name }}
-  namespace: {{ .Release.Namespace }}
-spec:
-  replicas: {{ .Values.backend.replicaCount }}
-  selector:
-    matchLabels:
-      app: twitter-be
-  template:
-    metadata:
-      labels:
-        app: twitter-be
-    spec:
-      containers:
-        - name: {{ .Chart.Name }}-be
-          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
-          ports:
-            - containerPort: {{ .Values.backend.service.targetPort }}
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: {{ .Release.Name }}-be-deployment
+#   labels:
+#     app: twitter-be
+#     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+#     release: {{ .Release.Name }}
+#   namespace: {{ .Release.Namespace }}
+# spec:
+#   replicas: {{ .Values.backend.replicaCount }}
+#   selector:
+#     matchLabels:
+#       app: twitter-be
+#   template:
+#     metadata:
+#       labels:
+#         app: twitter-be
+#     spec:
+#       containers:
+#         - name: {{ .Chart.Name }}-be
+#           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+#           ports:
+#             - containerPort: {{ .Values.backend.service.targetPort }}
+#           envFrom:
+#             - secretRef:
+#                 name: twitter-secret
+#           {{- if .Values.database.enabled }}
+#           env:
+#             - name: DATABASE_URL
+#               valueFrom:
+#                 secretKeyRef:
+#                   name: {{ .Values.database.name }}-app
+#                   key: uri
+#           {{- end }}
 

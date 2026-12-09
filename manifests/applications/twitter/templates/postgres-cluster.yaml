@@ -1,0 +1,24 @@
+# {{- if .Values.database.enabled }}
+# apiVersion: postgresql.cnpg.io/v1
+# kind: Cluster
+# metadata:
+#   name: {{ .Values.database.name }}
+#   namespace: {{ .Release.Namespace }}
+#   labels:
+#     app: twitter-db
+#     chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+#     release: {{ .Release.Name }}
+# spec:
+#   instances: {{ .Values.database.instances }}
+#   imageName: ghcr.io/cloudnative-pg/postgresql:16.10
+#   storage:
+#     size: {{ .Values.database.storage.size }}
+#     storageClass: {{ .Values.database.storage.storageClass }}
+#   bootstrap:
+#     initdb:
+#       database: {{ .Values.database.databaseName }}
+#       owner: {{ .Values.database.owner }}
+#       encoding: UTF8
+#   resources:
+#     {{- toYaml .Values.database.resources | nindent 4 }}
+# {{- end }}
