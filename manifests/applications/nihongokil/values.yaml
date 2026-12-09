@@ -85,8 +85,15 @@ ingress:
   # Cloudflare tunnel. When set, both hosts get an Ingress rule and the app uses
   # this one as its public origin (FRONTEND_URL / ALLOWED_ORIGINS / ORIGIN).
   # Add it as a Public Hostname in the Cloudflare Zero Trust dashboard and point
-  # it at http://traefik.traefik.svc.cluster.local:80.
-  publicHost: ""
+  # it at https://traefik.traefik.svc.cluster.local:443 with "No TLS Verify"
+  # enabled.
+  publicHost: cocote.my.id
+  # Traefik terminates TLS for the public host with a cert issued by
+  # cert-manager (the homelab CA). Cloudflare still terminates TLS at its edge.
+  tls:
+    enabled: true
+    secretName: nihongokil-public-tls
+    issuer: homelab-ca-issuer
   annotations: {}
 # Secrets are synced from Infisical via the shared ClusterSecretStore.
 # Required keys under the configured path (default /nihongokil):

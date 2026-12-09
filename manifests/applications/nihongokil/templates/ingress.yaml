@@ -41,4 +41,10 @@ spec:
                   number: {{ $.Values.frontend.service.port }}
     {{- end }}
     {{- end }}
+  {{- if and .Values.ingress.publicHost .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.publicHost }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
 {{- end }}
