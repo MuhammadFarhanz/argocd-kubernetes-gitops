@@ -1,3 +1,4 @@
+{{- $publicHost := default .Values.ingress.host .Values.ingress.publicHost -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -37,9 +38,9 @@ spec:
             - name: PORT
               value: {{ .Values.backend.service.targetPort | quote }}
             - name: FRONTEND_URL
-              value: "https://{{ .Values.ingress.host }}"
+              value: "https://{{ $publicHost }}"
             - name: ALLOWED_ORIGINS
-              value: "https://{{ .Values.ingress.host }}"
+              value: "https://{{ $publicHost }},https://{{ .Values.ingress.host }}"
             {{- if .Values.database.enabled }}
             - name: DATABASE_URL
               valueFrom:

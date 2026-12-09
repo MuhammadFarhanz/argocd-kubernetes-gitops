@@ -1,3 +1,4 @@
+{{- $publicHost := default .Values.ingress.host .Values.ingress.publicHost -}}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -31,7 +32,7 @@ spec:
           env:
             # adapter-node needs the public origin for cookies/CSRF handling.
             - name: ORIGIN
-              value: "https://{{ .Values.ingress.host }}"
+              value: "https://{{ $publicHost }}"
             - name: PORT
               value: {{ .Values.frontend.service.targetPort | quote }}
             # The SvelteKit /api/[...path] route proxies requests to the backend.

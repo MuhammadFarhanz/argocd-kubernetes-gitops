@@ -27,4 +27,18 @@ spec:
                 name: {{ .Release.Name }}-fe
                 port:
                   number: {{ .Values.frontend.service.port }}
+    {{- with .Values.ingress.publicHost }}
+    {{- if ne . $.Values.ingress.host }}
+    - host: {{ . }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.Release.Name }}-fe
+                port:
+                  number: {{ $.Values.frontend.service.port }}
+    {{- end }}
+    {{- end }}
 {{- end }}

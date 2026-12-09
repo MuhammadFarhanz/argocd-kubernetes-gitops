@@ -81,6 +81,12 @@ ingress:
   className: traefik
   # Traefik uses the wildcard *.192.168.1.240.nip.io certificate by default.
   host: nihongokil.192.168.1.240.nip.io
+  # Optional public hostname, e.g. nihongokil.example.com, routed through the
+  # Cloudflare tunnel. When set, both hosts get an Ingress rule and the app uses
+  # this one as its public origin (FRONTEND_URL / ALLOWED_ORIGINS / ORIGIN).
+  # Add it as a Public Hostname in the Cloudflare Zero Trust dashboard and point
+  # it at http://traefik.traefik.svc.cluster.local:80.
+  publicHost: ""
   annotations: {}
 # Secrets are synced from Infisical via the shared ClusterSecretStore.
 # Required keys under the configured path (default /nihongokil):
