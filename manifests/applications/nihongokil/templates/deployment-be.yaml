@@ -41,6 +41,11 @@ spec:
               value: "https://{{ $publicHost }}"
             - name: ALLOWED_ORIGINS
               value: "https://{{ $publicHost }},https://{{ .Values.ingress.host }}"
+            # Derive the OAuth callback from the public host so it can never
+            # drift from FRONTEND_URL/ingress. Must match the Authorized
+            # redirect URI in Google Cloud Console byte-for-byte.
+            - name: GOOGLE_REDIRECT_URL
+              value: "https://{{ $publicHost }}/api/v1/auth/google/callback"
             {{- if .Values.database.enabled }}
             - name: DATABASE_URL
               valueFrom:
