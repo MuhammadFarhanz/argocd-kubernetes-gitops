@@ -30,16 +30,16 @@ spec:
     requests:
       storage: 5Gi
 ---
-# Safety backup of the original 150Gi library. After you have confirmed that
-# Navidrome serves the library from the new `music` volume, delete this PVC and
-# (optionally) expand `music` from 80Gi to 150Gi.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: navidrome-music
-spec:
-  accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
-  resources:
-    requests:
-      storage: 150Gi
+# # Safety backup of the original 150Gi library. After you have confirmed that
+# # Navidrome serves the library from the new `music` volume, delete this PVC and
+# # (optionally) expand `music` from 80Gi to 150Gi.
+# apiVersion: v1
+# kind: PersistentVolumeClaim
+# metadata:
+#   name: navidrome-music
+# spec:
+#   accessModes: ["ReadWriteOnce"]
+#   storageClassName: longhorn
+#   resources:
+#     requests:
+#       storage: 150Gi
