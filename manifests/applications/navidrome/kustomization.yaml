@@ -7,7 +7,6 @@ resources:
   - qbittorrent-music.yaml
   - slskd.yaml
   - droppedneedle.yaml
-  - mornye.yaml
 replicas:
   - name: navidrome
     count: 1
@@ -18,6 +17,4 @@ replicas:
   - name: slskd
     count: 1
   - name: droppedneedle
-    count: 1
-  - name: mornye
     count: 1
