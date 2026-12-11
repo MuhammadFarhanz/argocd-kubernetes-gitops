@@ -1,11 +1,11 @@
-# Shared music storage, mounted by Navidrome, Lidarr, qBittorrent and slskd.
+# Shared music storage, mounted by Navidrome, Lidarr, qBittorrent, slskd and DroppedNeedle.
 #
 # Layout:
 #   library/    -> final music library (Navidrome + Lidarr root folder)
-#   downloads/  -> download clients write here, Lidarr imports from here
+#   downloads/  -> download clients write here, Lidarr/DroppedNeedle import from here
 #
-# library/ and downloads/ live on the same filesystem so Lidarr can hardlink
-# imports instead of copying.
+# library/ and downloads/ live on the same filesystem so imports can hardlink
+# or rename instead of copying.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

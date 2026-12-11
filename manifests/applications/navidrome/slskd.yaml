@@ -45,7 +45,9 @@ spec:
               mountPath: /music
       containers:
         - name: slskd
-          image: slskd/slskd:latest
+          # DroppedNeedle supports slskd 0.25.0+; pin the version currently
+          # running instead of tracking latest.
+          image: slskd/slskd:0.26.2
           imagePullPolicy: IfNotPresent
           resources:
             requests:

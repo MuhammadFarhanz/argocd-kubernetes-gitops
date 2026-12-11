@@ -32,8 +32,11 @@ spec:
           ports:
             - containerPort: 4533
           env:
-            - name: ND_SCANSCHEDULE
-              value: "1h"
+            # 0.64.x renamed the scan schedule variable; the old
+            # ND_SCANSCHEDULE is silently ignored. DroppedNeedle files new
+            # music into this folder, so scan often enough to pick it up.
+            - name: ND_SCANNER_SCHEDULE
+              value: "@every 5m"
             - name: ND_LOGLEVEL
               value: "info"
           volumeMounts:
