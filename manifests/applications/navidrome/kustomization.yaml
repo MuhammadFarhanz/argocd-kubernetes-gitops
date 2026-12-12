@@ -6,7 +6,9 @@ resources:
   - lidarr.yaml
   - qbittorrent-music.yaml
   - slskd.yaml
+  - slskd-manual-import.yaml
   - droppedneedle.yaml
+  - musicgrabber.yaml
 replicas:
   - name: navidrome
     count: 1
@@ -17,4 +19,6 @@ replicas:
   - name: slskd
     count: 1
   - name: droppedneedle
+    count: 1
+  - name: musicgrabber
     count: 1

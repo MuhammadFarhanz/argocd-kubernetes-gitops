@@ -1,0 +1,107 @@
+# Moves album folders that were downloaded manually from slskd's web UI out
+# of slskd's completed-downloads folder and into DroppedNeedle's import
+# folder, where DroppedNeedle identifies, tags and files them into the library
+# that Navidrome reads.
+#
+# Why this is needed: DroppedNeedle only imports downloads it started itself.
+# Anything queued by hand in slskd never gets a DroppedNeedle download record,
+# so it would otherwise stay in the downloads folder until moved by hand.
+#
+# Safety: only entries that have not changed for AGE_MINUTES are moved. This
+# gives DroppedNeedle's own downloads time to be verified and imported first,
+# and avoids picking up a folder that is still being written.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: slskd-manual-import
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+          containers:
+            - name: move
+              image: busybox:1.36
+              command:
+                - sh
+                - -c
+                - |
+                  set -u
+                  SRC=/data/downloads/soulseek
+                  DEST=/data/import
+
+                  [ -d "$SRC" ] || exit 0
+                  mkdir -p "$DEST"
+
+                  move_dir() {
+                    src="$1"
+                    name=$(basename "$src")
+                    target="$DEST/$name"
+                    if [ -e "$target" ]; then
+                      target="$DEST/$name (slskd $(date +%Y%m%d-%H%M%S))"
+                    fi
+                    if mv "$src" "$target"; then
+                      echo "moved: $src -> $target"
+                    else
+                      echo "failed: $src" >&2
+                    fi
+                  }
+
+                  move_file() {
+                    src="$1"
+                    base=$(basename "$src")
+                    album=${base%.*}
+                    [ -n "$album" ] || album="$base"
+                    target="$DEST/$album"
+                    if [ -e "$target" ]; then
+                      target="$DEST/$album (slskd $(date +%Y%m%d-%H%M%S))"
+                    fi
+                    mkdir -p "$target" || return 1
+                    if mv "$src" "$target/"; then
+                      echo "moved: $src -> $target/"
+                    else
+                      echo "failed: $src" >&2
+                    fi
+                  }
+
+                  # Only top-level entries: slskd writes each completed album as
+                  # a folder directly under the downloads root. Hidden entries
+                  # (partials, .DS_Store) are skipped on purpose.
+                  find "$SRC" -mindepth 1 -maxdepth 1 ! -name '.*' \
+                    -cmin +"${AGE_MINUTES:-30}" -print |
+                  while IFS= read -r entry; do
+                    if [ -d "$entry" ]; then
+                      move_dir "$entry"
+                    elif [ -f "$entry" ]; then
+                      # Wrap loose files in their own folder so DroppedNeedle
+                      # treats each one as a separate album.
+                      move_file "$entry"
+                    fi
+                  done
+              env:
+                - name: AGE_MINUTES
+                  value: "5"
+              resources:
+                requests:
+                  cpu: "10m"
+                  memory: "16Mi"
+                limits:
+                  cpu: "100m"
+                  memory: "64Mi"
+              volumeMounts:
+                - name: music
+                  mountPath: /data
+          volumes:
+            - name: music
+              persistentVolumeClaim:
+                claimName: music

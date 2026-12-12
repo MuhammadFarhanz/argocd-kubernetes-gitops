@@ -1,0 +1,123 @@
+# MusicGrabber: music downloader that can search and download from multiple sources
+# Works alongside slskd/DroppedNeedle for additional download sources
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: musicgrabber-config
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: musicgrabber-cache
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: musicgrabber
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: musicgrabber
+  template:
+    metadata:
+      labels:
+        app: musicgrabber
+    spec:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: musicgrabber
+          image: g33kphr33k/musicgrabber:latest
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: UMASK
+              value: "002"
+            - name: TZ
+              value: "Asia/Jakarta"
+            - name: MG_CONFIG_PATH
+              value: "/config/config.yaml"
+            - name: MG_DOWNLOAD_DIR
+              value: "/music/downloads/musicgrabber"
+            - name: MG_SLSKD_URL
+              value: "http://slskd:5030"
+            - name: MG_NAVIDROME_URL
+              value: "http://navidrome:4533"
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: cache
+              mountPath: /cache
+            - name: music
+              mountPath: /music
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: musicgrabber-config
+        - name: cache
+          persistentVolumeClaim:
+            claimName: musicgrabber-cache
+        - name: music
+          persistentVolumeClaim:
+            claimName: music
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: musicgrabber
+spec:
+  type: ClusterIP
+  selector:
+    app: musicgrabber
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: musicgrabber
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: musicgrabber.192.168.1.240.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: musicgrabber
+                port:
+                  number: 8080

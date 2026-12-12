@@ -2,8 +2,8 @@
 # shared music volume that Navidrome reads.
 #
 # UI setup: library root /data/library, slskd at http://slskd:5030, and the
-# import folder at /data/import. Move manually downloaded album folders from
-# slskd's downloads folder into /data/import to have them filed automatically.
+# import folder at /data/import. Albums downloaded manually from slskd's web
+# UI are moved there automatically by the slskd-manual-import CronJob.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

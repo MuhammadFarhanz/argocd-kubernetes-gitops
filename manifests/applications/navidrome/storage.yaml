@@ -5,6 +5,7 @@
 #   library/    -> final music library (Navidrome + Lidarr root folder)
 #   downloads/  -> download clients write here, Lidarr/DroppedNeedle import from here
 #   import/     -> manually downloaded albums waiting for DroppedNeedle to file them
+#                  (the slskd-manual-import CronJob moves them here)
 #
 # library/ and downloads/ live on the same filesystem so imports can hardlink
 # or rename instead of copying.
