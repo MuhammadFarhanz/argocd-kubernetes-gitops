@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: lidarr-config
+  name: lidarr-config-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 2Gi
@@ -56,10 +56,10 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: lidarr-config
+            claimName: lidarr-config-local
         - name: music
           persistentVolumeClaim:
-            claimName: music
+            claimName: music-local
 ---
 apiVersion: v1
 kind: Service

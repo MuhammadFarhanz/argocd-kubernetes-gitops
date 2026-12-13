@@ -7,10 +7,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: droppedneedle-config
+  name: droppedneedle-config-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 1Gi
@@ -18,10 +18,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: droppedneedle-cache
+  name: droppedneedle-cache-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 10Gi
@@ -29,10 +29,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: droppedneedle-plugins
+  name: droppedneedle-plugins-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 1Gi
@@ -124,16 +124,16 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: droppedneedle-config
+            claimName: droppedneedle-config-local
         - name: cache
           persistentVolumeClaim:
-            claimName: droppedneedle-cache
+            claimName: droppedneedle-cache-local
         - name: plugins
           persistentVolumeClaim:
-            claimName: droppedneedle-plugins
+            claimName: droppedneedle-plugins-local
         - name: music
           persistentVolumeClaim:
-            claimName: music
+            claimName: music-local
 ---
 apiVersion: v1
 kind: Service

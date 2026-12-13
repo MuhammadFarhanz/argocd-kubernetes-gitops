@@ -54,7 +54,7 @@ database:
   owner: cbt_user
   storage:
     size: 5Gi
-    storageClass: longhorn
+    storageClass: local-path
   resources:
     requests:
       cpu: 100m

@@ -50,10 +50,10 @@ spec:
       volumes:
         - name: data-vol
           persistentVolumeClaim:
-            claimName: navidrome-data
+            claimName: navidrome-data-local
         - name: music-vol
           persistentVolumeClaim:
-            claimName: music
+            claimName: music-local
 ---
 apiVersion: v1
 kind: Service

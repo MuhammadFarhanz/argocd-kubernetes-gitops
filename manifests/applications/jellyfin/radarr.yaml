@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: radarr-config
+  name: radarr-config-local
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 2Gi
@@ -53,10 +53,10 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: radarr-config
+            claimName: radarr-config-local
         - name: data
           persistentVolumeClaim:
-            claimName: jellyfin-media
+            claimName: jellyfin-media-local
 ---
 apiVersion: v1
 kind: Service

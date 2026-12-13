@@ -3,10 +3,10 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: musicgrabber-config
+  name: musicgrabber-config-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 1Gi
@@ -14,10 +14,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: musicgrabber-data
+  name: musicgrabber-data-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 1Gi
@@ -25,10 +25,10 @@ spec:
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: musicgrabber-cache
+  name: musicgrabber-cache-local
 spec:
   accessModes: ["ReadWriteOnce"]
-  storageClassName: longhorn
+  storageClassName: local-path
   resources:
     requests:
       storage: 5Gi
@@ -98,16 +98,16 @@ spec:
       volumes:
         - name: config
           persistentVolumeClaim:
-            claimName: musicgrabber-config
+            claimName: musicgrabber-config-local
         - name: data
           persistentVolumeClaim:
-            claimName: musicgrabber-data
+            claimName: musicgrabber-data-local
         - name: cache
           persistentVolumeClaim:
-            claimName: musicgrabber-cache
+            claimName: musicgrabber-cache-local
         - name: music
           persistentVolumeClaim:
-            claimName: music
+            claimName: music-local
 ---
 apiVersion: v1
 kind: Service

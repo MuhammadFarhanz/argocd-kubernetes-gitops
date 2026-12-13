@@ -20,10 +20,10 @@ deployment:
 persistence:
   enabled: true
   meta:
-    storageClass: longhorn
+    storageClass: local-path
     size: 2Gi
   data:
-    storageClass: longhorn
+    storageClass: local-path
     size: 20Gi
 
 resources:
