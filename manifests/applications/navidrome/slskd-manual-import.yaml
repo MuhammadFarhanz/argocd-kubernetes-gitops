@@ -1,15 +1,16 @@
-# Moves album folders that were downloaded manually from slskd's web UI out
-# of slskd's completed-downloads folder and into DroppedNeedle's import
-# folder, where DroppedNeedle identifies, tags and files them into the library
-# that Navidrome reads.
+# Files finished slskd downloads straight into the Navidrome library.
 #
-# Why this is needed: DroppedNeedle only imports downloads it started itself.
-# Anything queued by hand in slskd never gets a DroppedNeedle download record,
-# so it would otherwise stay in the downloads folder until moved by hand.
+# Chain without DroppedNeedle/MusicGrabber (off in kustomization.yaml):
+#   slskd web UI -> downloads/soulseek -> library/ -> Navidrome (scans every 5m)
 #
-# Safety: only entries that have not changed for AGE_MINUTES are moved. This
-# gives DroppedNeedle's own downloads time to be verified and imported first,
-# and avoids picking up a folder that is still being written.
+# Safety:
+#  - Only moves a top-level album folder when EVERY file inside is older
+#    than AGE_MINUTES. A folder still being written has a fresh file inside,
+#    so the job leaves it alone. (The old job used the folder's own stamp,
+#    which slskd refreshes unpredictably, and stole DroppedNeedle downloads.)
+#  - Skips folders with no audio file (cover-only leftovers stay put).
+#  - Skips hidden entries (partials, .DS_Store).
+#  - Never overwrites: appends a timestamp if the name already exists.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -38,18 +39,43 @@ spec:
                 - |
                   set -u
                   SRC=/data/downloads/soulseek
-                  DEST=/data/import
+                  DEST=/data/library
+                  AGE_MINUTES="${AGE_MINUTES:-10}"
 
                   [ -d "$SRC" ] || exit 0
                   mkdir -p "$DEST"
 
+                  stamp=$(date +%Y%m%d-%H%M%S)
+
+                  unique_target() {
+                    base="$1"
+                    target="$DEST/$base"
+                    if [ -e "$target" ]; then
+                      target="$DEST/$base (slskd $stamp)"
+                    fi
+                    printf '%s\n' "$target"
+                  }
+
+                  has_audio() {
+                    # Music and a couple of common lossless/lossy formats.
+                    find "$1" -type f \( \
+                      -iname '*.flac' -o -iname '*.mp3' -o -iname '*.m4a' \
+                      -o -iname '*.ogg' -o -iname '*.opus' -o -iname '*.wav' \
+                      -o -iname '*.aac' -o -iname '*.alac' -o -iname '*.aiff' \
+                      \) -print -quit | grep -q .
+                  }
+
+                  all_old() {
+                    # True only when every regular file is older than
+                    # AGE_MINUTES. Uses -mmin on files, not the folder stamp.
+                    recent=$(find "$1" -type f -mmin -"$AGE_MINUTES" -print -quit)
+                    [ -z "$recent" ]
+                  }
+
                   move_dir() {
                     src="$1"
                     name=$(basename "$src")
-                    target="$DEST/$name"
-                    if [ -e "$target" ]; then
-                      target="$DEST/$name (slskd $(date +%Y%m%d-%H%M%S))"
-                    fi
+                    target=$(unique_target "$name")
                     if mv "$src" "$target"; then
                       echo "moved: $src -> $target"
                     else
@@ -62,10 +88,7 @@ spec:
                     base=$(basename "$src")
                     album=${base%.*}
                     [ -n "$album" ] || album="$base"
-                    target="$DEST/$album"
-                    if [ -e "$target" ]; then
-                      target="$DEST/$album (slskd $(date +%Y%m%d-%H%M%S))"
-                    fi
+                    target=$(unique_target "$album")
                     mkdir -p "$target" || return 1
                     if mv "$src" "$target/"; then
                       echo "moved: $src -> $target/"
@@ -74,23 +97,33 @@ spec:
                     fi
                   }
 
-                  # Only top-level entries: slskd writes each completed album as
-                  # a folder directly under the downloads root. Hidden entries
-                  # (partials, .DS_Store) are skipped on purpose.
-                  find "$SRC" -mindepth 1 -maxdepth 1 ! -name '.*' \
-                    -cmin +"${AGE_MINUTES:-30}" -print |
-                  while IFS= read -r entry; do
+                  # Only top-level entries: slskd writes each completed album
+                  # as a folder directly under the downloads root.
+                  for entry in "$SRC"/*; do
+                    [ -e "$entry" ] || continue
+                    case "$(basename "$entry")" in
+                      .*|'') continue ;;
+                    esac
                     if [ -d "$entry" ]; then
+                      if ! has_audio "$entry"; then
+                        echo "skipped (no audio): $entry"
+                        continue
+                      fi
+                      all_old "$entry" || continue
                       move_dir "$entry"
                     elif [ -f "$entry" ]; then
-                      # Wrap loose files in their own folder so DroppedNeedle
-                      # treats each one as a separate album.
+                      case "$entry" in
+                        *.flac|*.FLAC|*.mp3|*.MP3|*.m4a|*.M4A|*.ogg|*.OGG|*.opus|*.OPUS|*.wav|*.WAV|*.aac|*.AAC|*.alac|*.ALAC|*.aiff|*.AIFF) ;;
+                        *) continue ;;
+                      esac
+                      changed=$(find "$entry" -mmin -"$AGE_MINUTES" -print -quit)
+                      [ -z "$changed" ] || continue
                       move_file "$entry"
                     fi
                   done
               env:
                 - name: AGE_MINUTES
-                  value: "5"
+                  value: "10"
               resources:
                 requests:
                   cpu: "10m"

@@ -18,7 +18,10 @@ replicas:
     count: 0
   - name: slskd
     count: 1
+  # DroppedNeedle and MusicGrabber are off. They rejected valid files
+  # (exact MusicBrainz edition match) and competed for slskd. The chain is:
+  # slskd downloads -> slskd-manual-import files it into library/ -> Navidrome.
   - name: droppedneedle
     count: 1
   - name: musicgrabber
-    count: 1
+    count: 0

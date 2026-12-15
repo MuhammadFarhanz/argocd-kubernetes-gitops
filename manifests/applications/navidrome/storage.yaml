@@ -1,11 +1,11 @@
-# Shared music storage, mounted by Navidrome, Lidarr, qBittorrent, slskd,
-# DroppedNeedle and Mornye.
+# Shared music storage, mounted by Navidrome, Lidarr, qBittorrent, slskd
+# and the slskd-manual-import CronJob.
 #
 # Layout:
-#   library/    -> final music library (Navidrome + Lidarr root folder)
-#   downloads/  -> download clients write here, Lidarr/DroppedNeedle import from here
-#   import/     -> manually downloaded albums waiting for DroppedNeedle to file them
-#                  (the slskd-manual-import CronJob moves them here)
+#   library/    -> final music library (Navidrome reads it, Lidarr root folder)
+#   downloads/  -> download clients write here (slskd -> downloads/soulseek)
+#   import/     -> leftover staging from the retired DroppedNeedle chain;
+#                  not used by the current slskd -> library/ chain
 #
 # library/ and downloads/ live on the same filesystem so imports can hardlink
 # or rename instead of copying.
