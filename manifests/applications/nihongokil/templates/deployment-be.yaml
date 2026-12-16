@@ -50,7 +50,7 @@ spec:
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.database.name }}-app
+                  name: {{ .Release.Name }}-db-auth
                   key: uri
             {{- end }}
             {{- if .Values.redis.enabled }}

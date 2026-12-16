@@ -113,6 +113,10 @@ ingress:
 #    register "https://<publicHost>/api/v1/auth/google/callback" in Google.)
 #   MIDTRANS_SERVER_KEY, MIDTRANS_IS_PRODUCTION
 #   XENDIT_CALLBACK_TOKEN, XENDIT_SECRET_KEY
+#   DB_PASSWORD                  (owner password for the CNPG Postgres role;
+#                                 synced into nihongokil-db-auth and reconciled
+#                                 onto cbt_user by CloudNativePG. Use an
+#                                 alphanumeric value so it is URI-safe.)
 externalSecret:
   enabled: true
   secretStore: infisical-infra

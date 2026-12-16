@@ -19,6 +19,18 @@ spec:
       database: {{ .Values.database.databaseName }}
       owner: {{ .Values.database.owner }}
       encoding: UTF8
+  {{- if .Values.externalSecret.enabled }}
+  # Reconcile the bootstrap owner's password from the Infisical-synced Secret
+  # so password rotation is driven by External Secrets instead of CNPG's
+  # generated <cluster>-app Secret.
+  managed:
+    roles:
+      - name: {{ .Values.database.owner }}
+        ensure: present
+        login: true
+        passwordSecret:
+          name: {{ .Release.Name }}-db-auth
+  {{- end }}
   resources:
     {{- toYaml .Values.database.resources | nindent 4 }}
 {{- end }}
