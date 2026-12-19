@@ -16,4 +16,4 @@ replicas:
   - name: radarr
     count: 1
   - name: sonarr
-    count: 0
+    count: 1
