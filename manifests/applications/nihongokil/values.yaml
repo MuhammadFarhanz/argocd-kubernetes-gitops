@@ -5,7 +5,7 @@ frontend:
   replicaCount: 1
   image:
     repository: ghcr.io/muhammadfarhanz/nihongokil-frontend
-    tag: fca14750045d395dc85273abe41fe423aa1b9883
+    tag: 92f0263e62afa7564dcb9b82ffea21d704f2ed78
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -24,7 +24,7 @@ backend:
   replicaCount: 1
   image:
     repository: ghcr.io/muhammadfarhanz/nihongokil-backend
-    tag: fca14750045d395dc85273abe41fe423aa1b9883
+    tag: 92f0263e62afa7564dcb9b82ffea21d704f2ed78
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
