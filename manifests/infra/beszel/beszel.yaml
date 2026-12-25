@@ -135,9 +135,9 @@ spec:
           env:
             - name: PORT
               value: "45876"
-            # Paste the SSH public key from Beszel Hub UI ("Add System") here:
+            # SSH public key from Beszel Hub UI ("Add System"):
             - name: KEY
-              value: ""
+              value: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHZciGF1y2bvDVUsr0bbemhvile6yDabERIjEwKBtsjq"
             - name: EXTRA_FILESYSTEMS
               value: "/var/mnt/longhorn"
           resources:
