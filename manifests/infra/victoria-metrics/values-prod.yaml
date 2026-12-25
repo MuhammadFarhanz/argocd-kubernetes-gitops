@@ -25,6 +25,9 @@ vmsingle:
     hosts:
       - vm.192.168.1.240.nip.io
   spec:
+    # local-path only provisions volumes on talos-worker1's /dev/vdb disk.
+    nodeSelector:
+      kubernetes.io/hostname: talos-worker1
     retentionPeriod: "7d"
     storage:
       storageClassName: local-path
