@@ -1,0 +1,138 @@
+# Perses: CNCF lightweight Grafana alternative (~35 MiB RAM).
+# Exposed at https://perses.192.168.1.240.nip.io
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: perses-config
+  namespace: monitoring
+data:
+  config.yaml: |
+    database:
+      file:
+        folder: /perses
+        extension: yaml
+    provisioning:
+      folders:
+        - /etc/perses/provisioning
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: perses-provisioning
+  namespace: monitoring
+data:
+  01-project.yaml: |
+    kind: Project
+    metadata:
+      name: homelab
+    spec:
+      display:
+        name: Homelab
+  02-datasource.yaml: |
+    kind: GlobalDatasource
+    metadata:
+      name: VictoriaMetrics
+    spec:
+      default: true
+      plugin:
+        kind: PrometheusDatasource
+        spec:
+          proxy:
+            kind: HTTPProxy
+            spec:
+              url: http://prometheus-server.monitoring.svc.cluster.local:9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: perses
+  namespace: monitoring
+  labels:
+    app: perses
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: perses
+  template:
+    metadata:
+      labels:
+        app: perses
+    spec:
+      containers:
+        - name: perses
+          image: docker.io/persesdev/perses:v0.55.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - "--config=/etc/perses/config.yaml"
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 20m
+              memory: 48Mi
+            limits:
+              memory: 192Mi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/perses/config.yaml
+              subPath: config.yaml
+            - name: provisioning
+              mountPath: /etc/perses/provisioning
+            - name: data
+              mountPath: /perses
+      volumes:
+        - name: config
+          configMap:
+            name: perses-config
+        - name: provisioning
+          configMap:
+            name: perses-provisioning
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: perses
+  namespace: monitoring
+spec:
+  type: ClusterIP
+  selector:
+    app: perses
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: perses
+  namespace: monitoring
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: perses.192.168.1.240.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: perses
+                port:
+                  number: 80
