@@ -1,0 +1,18 @@
+{{- if and .Values.database.enabled .Values.database.backup .Values.database.backup.enabled }}
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: {{ .Values.database.name }}-daily
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}-db
+    chart: {{ .Chart.Name }}-{{ .Chart.Version }}
+    release: {{ .Release.Name }}
+spec:
+  schedule: {{ .Values.database.backup.schedule | quote }}
+  immediate: {{ .Values.database.backup.immediate }}
+  backupOwnerReference: self
+  method: barmanObjectStore
+  cluster:
+    name: {{ .Values.database.name }}
+{{- end }}

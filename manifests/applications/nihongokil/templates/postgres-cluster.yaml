@@ -33,4 +33,22 @@ spec:
   {{- end }}
   resources:
     {{- toYaml .Values.database.resources | nindent 4 }}
+  {{- if and .Values.database.backup .Values.database.backup.enabled }}
+  backup:
+    retentionPolicy: {{ .Values.database.backup.retentionPolicy | quote }}
+    barmanObjectStore:
+      destinationPath: {{ .Values.database.backup.destinationPath | quote }}
+      endpointURL: {{ .Values.database.backup.endpointURL | quote }}
+      s3Credentials:
+        accessKeyId:
+          name: {{ .Values.database.backup.secretName | quote }}
+          key: {{ .Values.database.backup.accessKeyIdKey | quote }}
+        secretAccessKey:
+          name: {{ .Values.database.backup.secretName | quote }}
+          key: {{ .Values.database.backup.secretAccessKeyKey | quote }}
+      wal:
+        compression: gzip
+      data:
+        compression: gzip
+  {{- end }}
 {{- end }}

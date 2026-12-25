@@ -62,6 +62,20 @@ database:
     limits:
       cpu: "1"
       memory: 1Gi
+  # Automated CNPG WAL archiving + daily base backups via Barman to Garage S3.
+  # Swap endpointURL/bucket/region to Cloudflare R2 or Backblaze B2 for off-node
+  # durability at any time.
+  backup:
+    enabled: true
+    destinationPath: s3://nihongokil-db-backups/
+    endpointURL: http://garage.garage.svc.cluster.local:3900
+    retentionPolicy: "14d"
+    # 6-field cron (sec min hour dom month dow): daily at 03:00 UTC.
+    schedule: "0 0 3 * * *"
+    immediate: true
+    secretName: nihongokil-secret
+    accessKeyIdKey: R2_ACCESS_KEY_ID
+    secretAccessKeyKey: R2_SECRET_ACCESS_KEY
 redis:
   # Used for caching and rate limiting. The backend degrades gracefully when
   # Redis is unavailable, so this can be disabled if you prefer.

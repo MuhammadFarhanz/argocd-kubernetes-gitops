@@ -44,8 +44,6 @@ spec:
         - name: jellyfin
           image: jellyfin/jellyfin:12.4
           imagePullPolicy: IfNotPresent
-          securityContext:
-            privileged: true
           resources:
             requests:
               cpu: "250m"
@@ -54,7 +52,7 @@ spec:
               cpu: "1500m"
               memory: "2Gi"
           ports:
-            - containerPort: 4533
+            - containerPort: 8096
           env:
             - name: TZ
               value: "Asia/Jakarta"
