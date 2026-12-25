@@ -83,3 +83,19 @@ spec:
         displayName: slskd
         refreshFrequency: 3s
         theme: hacker-terminal
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-droppedneedle
+  namespace: sablier
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      names: deployment_navidrome_droppedneedle_1
+      sessionDuration: 30m
+      dynamic:
+        displayName: DroppedNeedle
+        refreshFrequency: 3s
+        theme: hacker-terminal

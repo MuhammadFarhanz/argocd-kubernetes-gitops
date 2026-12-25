@@ -152,6 +152,8 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: droppedneedle
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: sablier-sablier-droppedneedle@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
