@@ -1,0 +1,85 @@
+# Central list of Traefik Sablier Middlewares.
+# To add a new app:
+#   1. Add a Middleware below with names: "deployment_<namespace>_<deployment>_1"
+#   2. Annotate that app's Ingress with:
+#        traefik.ingress.kubernetes.io/router.middlewares: sablier-sablier-<app>@kubernetescrd
+#   3. Ensure its Argo CD Application has ignoreDifferences on /spec/replicas.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-grafana
+  namespace: sablier
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      names: deployment_monitoring_vm-grafana_1
+      sessionDuration: 15m
+      dynamic:
+        displayName: Grafana
+        refreshFrequency: 3s
+        theme: hacker-terminal
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-radarr
+  namespace: sablier
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      names: deployment_jellyfin_radarr_1
+      sessionDuration: 15m
+      dynamic:
+        displayName: Radarr
+        refreshFrequency: 3s
+        theme: hacker-terminal
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-sonarr
+  namespace: sablier
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      names: deployment_jellyfin_sonarr_1
+      sessionDuration: 15m
+      dynamic:
+        displayName: Sonarr
+        refreshFrequency: 3s
+        theme: hacker-terminal
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-prowlarr
+  namespace: sablier
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      names: deployment_jellyfin_prowlarr_1
+      sessionDuration: 15m
+      dynamic:
+        displayName: Prowlarr
+        refreshFrequency: 3s
+        theme: hacker-terminal
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: sablier-slskd
+  namespace: sablier
+spec:
+  plugin:
+    sablier:
+      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
+      names: deployment_navidrome_slskd_1
+      sessionDuration: 30m
+      dynamic:
+        displayName: slskd
+        refreshFrequency: 3s
+        theme: hacker-terminal

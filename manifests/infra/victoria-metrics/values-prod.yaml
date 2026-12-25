@@ -24,6 +24,8 @@ grafana:
   ingress:
     enabled: true
     ingressClassName: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.middlewares: sablier-sablier-grafana@kubernetescrd
     hosts:
       - grafana.192.168.1.240.nip.io
   grafana.ini:

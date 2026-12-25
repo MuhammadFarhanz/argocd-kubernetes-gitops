@@ -70,6 +70,7 @@ metadata:
   name: prowlarr
   annotations:
     cert-manager.io/cluster-issuer: homelab-ca-issuer
+    traefik.ingress.kubernetes.io/router.middlewares: sablier-sablier-prowlarr@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

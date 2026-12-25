@@ -12,8 +12,15 @@ ingressRoute:
     entryPoints:
       - web
 providers:
+  kubernetesCRD:
+    allowCrossNamespace: true
   kubernetesGateway:
     enabled: false #later maybe
+experimental:
+  plugins:
+    sablier:
+      moduleName: "github.com/sablierapp/sablier-traefik-plugin"
+      version: "v1.5.1"
 gateway:
   listeners:
     web:
