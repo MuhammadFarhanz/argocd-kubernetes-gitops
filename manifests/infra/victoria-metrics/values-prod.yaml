@@ -1,0 +1,128 @@
+# Lightweight monitoring stack for the 3-node Talos homelab (4 GiB RAM/node).
+# Runs VictoriaMetrics single-node, vmagent, vmalert, Alertmanager,
+# node-exporter, and kube-state-metrics. Grafana is disabled by default;
+# use the built-in vmui at https://vm.192.168.1.240.nip.io or flip
+# grafana.enabled to true when dashboards are needed.
+
+grafana:
+  enabled: false
+
+victoria-metrics-operator:
+  enabled: true
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+
+vmsingle:
+  enabled: true
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - vm.192.168.1.240.nip.io
+  spec:
+    retentionPeriod: "7d"
+    storage:
+      storageClassName: local-path
+      resources:
+        requests:
+          storage: 5Gi
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+
+vmcluster:
+  enabled: false
+
+vmagent:
+  enabled: true
+  spec:
+    scrapeInterval: 60s
+    resources:
+      requests:
+        cpu: 25m
+        memory: 64Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+
+vmalert:
+  enabled: true
+  spec:
+    evaluationInterval: 60s
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+
+alertmanager:
+  enabled: true
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - alertmanager.192.168.1.240.nip.io
+  spec:
+    replicaCount: 1
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+      limits:
+        cpu: 200m
+        memory: 128Mi
+    # Replace the default receiver with a webhook (e.g. WhatsApp bridge / ntfy /
+    # Telegram) once your notification endpoint is ready.
+    configRaw: |
+      global:
+        resolve_timeout: 5m
+      route:
+        group_by: ['alertname', 'namespace']
+        group_wait: 30s
+        group_interval: 5m
+        repeat_interval: 12h
+        receiver: 'default'
+      receivers:
+        - name: 'default'
+
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests:
+      cpu: 15m
+      memory: 32Mi
+    limits:
+      cpu: 150m
+      memory: 128Mi
+
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 15m
+      memory: 24Mi
+    limits:
+      cpu: 150m
+      memory: 64Mi
+
+# Talos binds control-plane metrics to localhost by default; disable these
+# scrapes so they do not trigger false TargetDown alerts.
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
