@@ -32,8 +32,8 @@ grafana:
       cpu: 25m
       memory: 96Mi
     limits:
-      cpu: 300m
-      memory: 256Mi
+      # Omit CPU limit so cold-starts when toggling 0 -> 1 don't throttle.
+      memory: 384Mi
   sidecar:
     resources:
       requests:
