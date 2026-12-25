@@ -4,8 +4,44 @@
 # use the built-in vmui at https://vm.192.168.1.240.nip.io or flip
 # grafana.enabled to true when dashboards are needed.
 
+defaultDashboards:
+  enabled: true
+
+# Toggle Grafana on/off: set replicas to 0 (uses 0 RAM, keeps Ingress &
+# dashboards ready for instant wake-up) or set enabled to false to remove it.
 grafana:
-  enabled: false
+  enabled: true
+  replicas: 1
+  # Stateless: dashboards & VictoriaMetrics datasource are auto-provisioned.
+  persistence:
+    enabled: false
+  nodeSelector:
+    kubernetes.io/hostname: talos-worker2
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.192.168.1.240.nip.io
+  grafana.ini:
+    # LAN-only (*.nip.io): allow read-only dashboard viewing without login.
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  resources:
+    requests:
+      cpu: 25m
+      memory: 96Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  sidecar:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+      limits:
+        cpu: 100m
+        memory: 128Mi
 
 victoria-metrics-operator:
   enabled: true
