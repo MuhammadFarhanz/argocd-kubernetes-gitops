@@ -27,13 +27,34 @@ grafana:
     auth.anonymous:
       enabled: true
       org_role: Viewer
+    # Alerting is handled by vmalert + Alertmanager; disabling Grafana alerting
+    # cuts startup time and SQLite/RAM overhead on 2-vCPU nodes.
+    unified_alerting:
+      enabled: false
+    alerting:
+      enabled: false
+  livenessProbe:
+    httpGet:
+      path: /api/health
+      port: 3000
+    initialDelaySeconds: 120
+    periodSeconds: 15
+    timeoutSeconds: 10
+    failureThreshold: 6
+  readinessProbe:
+    httpGet:
+      path: /api/health
+      port: 3000
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 10
   resources:
     requests:
       cpu: 25m
-      memory: 96Mi
+      memory: 128Mi
     limits:
       # Omit CPU limit so cold-starts when toggling 0 -> 1 don't throttle.
-      memory: 384Mi
+      memory: 512Mi
   sidecar:
     resources:
       requests:
