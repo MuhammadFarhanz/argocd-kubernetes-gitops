@@ -21,6 +21,14 @@ experimental:
     sablier:
       moduleName: "github.com/sablierapp/sablier-traefik-plugin"
       version: "v1.5.1"
+# Set requests/limits so Traefik is Burstable (not BestEffort) and isn't
+# first in line for OOM-kill when another pod wakes up on the same node.
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
 gateway:
   listeners:
     web:
