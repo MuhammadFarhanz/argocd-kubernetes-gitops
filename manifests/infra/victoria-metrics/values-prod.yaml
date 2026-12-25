@@ -11,7 +11,7 @@ defaultDashboards:
 # dashboards ready for instant wake-up) or set enabled to false to remove it.
 grafana:
   enabled: true
-  replicas: 1
+  replicas: 0
   # Recreate prevents two Grafana pods (~400 MiB each) from running at the same
   # time on a 4 GiB worker during updates.
   deploymentStrategy:
