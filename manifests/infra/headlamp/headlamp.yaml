@@ -98,6 +98,28 @@ spec:
       port: 80
       targetPort: http
 ---
+# Alias Service so Headlamp's built-in Prometheus plugin auto-detects
+# VictoriaMetrics (or can use monitoring/prometheus-server:9090).
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-server
+  namespace: monitoring
+  labels:
+    app: prometheus
+    app.kubernetes.io/name: prometheus
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/instance: vm-victoria-metrics-k8s-stack
+    app.kubernetes.io/name: vmsingle
+    managed-by: vm-operator
+  ports:
+    - name: http
+      port: 9090
+      targetPort: 8428
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
