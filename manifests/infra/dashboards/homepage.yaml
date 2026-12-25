@@ -193,7 +193,7 @@ spec:
               containerPort: 3000
           env:
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "home.192.168.1.240.nip.io"
+              value: "*"
             - name: TZ
               value: "Asia/Jakarta"
           readinessProbe:
