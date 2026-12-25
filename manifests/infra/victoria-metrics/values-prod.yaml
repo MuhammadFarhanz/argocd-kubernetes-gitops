@@ -4,71 +4,14 @@
 # use the built-in vmui at https://vm.192.168.1.240.nip.io or flip
 # grafana.enabled to true when dashboards are needed.
 
+# Grafana is disabled to save ~400 MiB RAM on 4 GiB nodes.
+# Use Beszel (https://beszel.192.168.1.240.nip.io) for lightweight dashboards
+# and VictoriaMetrics vmui (https://vm.192.168.1.240.nip.io) for PromQL queries.
 defaultDashboards:
-  enabled: true
+  enabled: false
 
-# Toggle Grafana on/off: set replicas to 0 (uses 0 RAM, keeps Ingress &
-# dashboards ready for instant wake-up) or set enabled to false to remove it.
 grafana:
-  enabled: true
-  replicas: 0
-  # Recreate prevents two Grafana pods (~400 MiB each) from running at the same
-  # time on a 4 GiB worker during updates.
-  deploymentStrategy:
-    type: Recreate
-  # Stateless: dashboards & VictoriaMetrics datasource are auto-provisioned.
-  persistence:
-    enabled: false
-  nodeSelector:
-    kubernetes.io/hostname: talos-worker2
-  ingress:
-    enabled: true
-    ingressClassName: traefik
-    annotations:
-      traefik.ingress.kubernetes.io/router.middlewares: sablier-sablier-grafana@kubernetescrd
-    hosts:
-      - grafana.192.168.1.240.nip.io
-  grafana.ini:
-    # LAN-only (*.nip.io): allow read-only dashboard viewing without login.
-    auth.anonymous:
-      enabled: true
-      org_role: Viewer
-    # Alerting is handled by vmalert + Alertmanager; disabling Grafana alerting
-    # cuts startup time and SQLite/RAM overhead on 2-vCPU nodes.
-    unified_alerting:
-      enabled: false
-    alerting:
-      enabled: false
-  livenessProbe:
-    httpGet:
-      path: /api/health
-      port: 3000
-    initialDelaySeconds: 120
-    periodSeconds: 15
-    timeoutSeconds: 10
-    failureThreshold: 6
-  readinessProbe:
-    httpGet:
-      path: /api/health
-      port: 3000
-    initialDelaySeconds: 15
-    periodSeconds: 10
-    timeoutSeconds: 10
-  resources:
-    requests:
-      cpu: 25m
-      memory: 128Mi
-    limits:
-      # Omit CPU limit so cold-starts when toggling 0 -> 1 don't throttle.
-      memory: 512Mi
-  sidecar:
-    resources:
-      requests:
-        cpu: 10m
-        memory: 32Mi
-      limits:
-        cpu: 100m
-        memory: 128Mi
+  enabled: false
 
 victoria-metrics-operator:
   enabled: true

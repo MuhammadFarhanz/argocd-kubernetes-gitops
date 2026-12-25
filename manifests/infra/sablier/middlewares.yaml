@@ -7,22 +7,6 @@
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
-  name: sablier-grafana
-  namespace: sablier
-spec:
-  plugin:
-    sablier:
-      sablierUrl: http://sablier.sablier.svc.cluster.local:10000
-      names: deployment_monitoring_vm-grafana_1
-      sessionDuration: 15m
-      dynamic:
-        displayName: Grafana
-        refreshFrequency: 3s
-        theme: hacker-terminal
----
-apiVersion: traefik.io/v1alpha1
-kind: Middleware
-metadata:
   name: sablier-radarr
   namespace: sablier
 spec:
