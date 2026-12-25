@@ -21,6 +21,10 @@ experimental:
     sablier:
       moduleName: "github.com/sablierapp/sablier-traefik-plugin"
       version: "v1.5.1"
+additionalArguments:
+  # Retry pod startup if plugins.traefik.io times out instead of serving 404s
+  # with plugins disabled.
+  - "--experimental.abortOnPluginFailure=true"
 # Set requests/limits so Traefik is Burstable (not BestEffort) and isn't
 # first in line for OOM-kill when another pod wakes up on the same node.
 resources:
