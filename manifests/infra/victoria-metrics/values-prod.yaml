@@ -76,6 +76,21 @@ alertmanager:
     ingressClassName: traefik
     hosts:
       - alertmanager.192.168.1.240.nip.io
+  # Replace the default receiver with a webhook (e.g. WhatsApp bridge / ntfy /
+  # Telegram) once your notification endpoint is ready.
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by:
+        - alertname
+        - namespace
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: "default"
+    receivers:
+      - name: "default"
   spec:
     replicaCount: 1
     resources:
@@ -85,19 +100,6 @@ alertmanager:
       limits:
         cpu: 200m
         memory: 128Mi
-    # Replace the default receiver with a webhook (e.g. WhatsApp bridge / ntfy /
-    # Telegram) once your notification endpoint is ready.
-    configRaw: |
-      global:
-        resolve_timeout: 5m
-      route:
-        group_by: ['alertname', 'namespace']
-        group_wait: 30s
-        group_interval: 5m
-        repeat_interval: 12h
-        receiver: 'default'
-      receivers:
-        - name: 'default'
 
 kube-state-metrics:
   enabled: true
