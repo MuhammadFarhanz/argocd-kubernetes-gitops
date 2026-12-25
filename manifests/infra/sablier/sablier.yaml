@@ -29,6 +29,16 @@ rules:
       - watch
       - update
       - patch
+  # CloudNativePG CRD is installed in this cluster; Sablier watches it automatically.
+  - apiGroups:
+      - postgresql.cnpg.io
+    resources:
+      - clusters
+    verbs:
+      - get
+      - list
+      - watch
+      - patch
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
