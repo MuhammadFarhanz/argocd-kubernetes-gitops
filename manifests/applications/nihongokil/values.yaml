@@ -18,6 +18,12 @@ frontend:
     limits:
       cpu: 500m
       memory: 512Mi
+  env:
+    # Digital Asset Links for the Android TWA (Bubblewrap).
+    # Add the Play App Signing SHA-256 fingerprint as well after enabling
+    # Play App Signing, separated by a comma.
+    ANDROID_APP_PACKAGE: "com.nihongokil.app"
+    ANDROID_SHA256_CERT_FINGERPRINTS: "E3:25:35:E4:71:F0:EC:96:19:CC:00:0C:04:B9:29:BB:F8:1D:3E:15:5C:E2:7B:66:43:C8:66:C5:F2:B1:0C:57"
 backend:
   # The backend runs the embedded Goose migrations at startup, so keep this at
   # 1 replica unless a migration/session lock is added.

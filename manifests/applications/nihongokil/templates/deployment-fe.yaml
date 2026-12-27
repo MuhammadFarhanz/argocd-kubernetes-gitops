@@ -41,6 +41,10 @@ spec:
             # Audio uploads pass through this pod, so raise the default 512K cap.
             - name: BODY_SIZE_LIMIT
               value: "50M"
+            {{- range $name, $value := .Values.frontend.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
           readinessProbe:
             httpGet:
               path: /
