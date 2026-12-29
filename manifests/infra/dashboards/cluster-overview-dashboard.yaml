@@ -398,7 +398,7 @@ data:
             "type": "prometheus",
             "uid": "VictoriaMetrics"
           },
-          "description": "Highest filesystem utilization across all nodes and data mounts (including Longhorn).",
+          "description": "Highest filesystem utilization across all nodes and data mounts (includes the local-path data disk at /var/mnt/longhorn).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -791,7 +791,7 @@ data:
             "type": "prometheus",
             "uid": "VictoriaMetrics"
           },
-          "description": "Filesystem utilization for /var and mounted data disks (e.g. Longhorn).",
+          "description": "Filesystem utilization for /var and data disks. /var/mnt/longhorn is the local-path data disk name kept from Talos (Longhorn itself was removed).",
           "fieldConfig": {
             "defaults": {
               "color": {
