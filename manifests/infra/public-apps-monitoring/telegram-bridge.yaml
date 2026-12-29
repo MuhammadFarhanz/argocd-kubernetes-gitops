@@ -9,41 +9,161 @@ metadata:
   namespace: monitoring
 data:
   bridge.py: |
+    import html
     import json
     import os
+    import urllib.error
     import urllib.request
+    from datetime import datetime, timezone
     from http.server import BaseHTTPRequestHandler, HTTPServer
 
     TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
     CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+    MAX_MESSAGE = 3900
+
+    SEVERITY_ICONS = {
+        "critical": "🔴",
+        "warning": "🟠",
+        "info": "🔵",
+        "none": "⚪",
+    }
+    STATUS_ICONS = {
+        "firing": "🔥",
+        "resolved": "✅",
+    }
+    DETAIL_LABELS = [
+        "namespace",
+        "exported_namespace",
+        "deployment",
+        "pod",
+        "container",
+        "node",
+        "nodename",
+        "instance",
+        "service",
+        "job",
+        "name",
+        "mountpoint",
+        "device",
+        "fstype",
+        "reason",
+    ]
 
 
-    def format_message(payload):
-        alerts = payload.get("alerts", [])
-        overall = payload.get("status", "firing")
-        lines = [f"[{overall.upper()}] {len(alerts)} alert(s)"]
-        for alert in alerts:
-            labels = alert.get("labels", {})
-            annotations = alert.get("annotations", {})
-            status = alert.get("status", overall)
-            name = labels.get("alertname", "Alert")
-            severity = labels.get("severity", "unknown")
-            summary = annotations.get("summary", "")
-            description = annotations.get("description", "")
+    def esc(value):
+        return html.escape(str(value), quote=False)
+
+
+    def truncate(text, limit):
+        if len(text) <= limit:
+            return text
+        return text[: limit - 1].rstrip() + "…"
+
+
+    def format_time(value):
+        if not value:
+            return ""
+        try:
+            dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+        except Exception:
+            return str(value)
+
+
+    def build_alert_block(alert, default_status):
+        labels = alert.get("labels") or {}
+        annotations = alert.get("annotations") or {}
+        status = str(alert.get("status") or default_status).lower()
+        name = labels.get("alertname", "Alert")
+        severity = str(labels.get("severity", "unknown")).lower()
+        sev_icon = SEVERITY_ICONS.get(severity, "⚪")
+        status_icon = STATUS_ICONS.get(status, "🔥")
+
+        lines = [f"{sev_icon} <b>{esc(name)}</b> <code>{esc(severity)}</code>"]
+
+        meta = [f"{status_icon} {status.title()}"]
+        started = format_time(alert.get("startsAt"))
+        ended = format_time(alert.get("endsAt"))
+        if started:
+            meta.append(f"started {started}")
+        if status == "resolved" and ended:
+            meta.append(f"ended {ended}")
+        lines.append(f"<i>{esc(' · '.join(meta))}</i>")
+
+        summary = annotations.get("summary", "")
+        description = annotations.get("description", "")
+        if summary:
             lines.append("")
-            lines.append(f"[{status.upper()}] {name} ({severity})")
-            if summary:
-                lines.append(summary)
-            if description and description != summary:
-                lines.append(description)
-        text = "\n".join(lines)
-        return text[:3900]
+            lines.append(f"<b>{esc(truncate(summary, 500))}</b>")
+        if description and description != summary:
+            lines.append(esc(truncate(description, 1500)))
+
+        runbook = annotations.get("runbook_url", "")
+        if runbook:
+            safe_url = html.escape(str(runbook), quote=True)
+            lines.append(f'<a href="{safe_url}">Runbook</a>')
+
+        details = []
+        for key in DETAIL_LABELS:
+            value = labels.get(key)
+            if value is None or not str(value).strip():
+                continue
+            details.append((key, truncate(str(value), 160)))
+        if details:
+            width = max(len(key) for key, _ in details)
+            detail_text = "\n".join(f"{key.ljust(width)} : {value}" for key, value in details)
+            lines.append("")
+            lines.append("<b>Details</b>")
+            lines.append(f"<pre>{esc(detail_text)}</pre>")
+
+        return "\n".join(lines)
+
+
+    def format_messages(payload):
+        alerts = payload.get("alerts") or []
+        overall = str(payload.get("status") or "firing").lower()
+        icon = STATUS_ICONS.get(overall, "🔥")
+        count = len(alerts)
+        noun = "alert" if count == 1 else "alerts"
+        header = f"{icon} <b>{esc(overall.upper())} — {count} {noun}</b>"
+        separator = "━━━━━━━━━━━━━━━━━━━━"
+
+        if not alerts:
+            return [f"{header}\n(no alert details in payload)"]
+
+        blocks = []
+        for alert in alerts:
+            try:
+                blocks.append(build_alert_block(alert, overall))
+            except Exception as exc:
+                blocks.append(f"⚠️ <b>Unrendered alert</b>\n<code>{esc(exc)}</code>")
+
+        messages = []
+        current = header
+        has_block = False
+        for block in blocks:
+            block = truncate(block, MAX_MESSAGE - 200)
+            if has_block:
+                candidate = f"{current}\n\n{block}"
+            else:
+                candidate = f"{current}\n{separator}\n{block}"
+            if len(candidate) > MAX_MESSAGE and has_block:
+                messages.append(current)
+                current = f"{header} <i>(continued)</i>\n{separator}\n{block}"
+            else:
+                current = candidate
+                has_block = True
+        messages.append(current)
+        return messages
 
 
     def send_telegram(text):
         data = json.dumps({
             "chat_id": CHAT_ID,
             "text": text,
+            "parse_mode": "HTML",
             "disable_web_page_preview": True,
         }).encode("utf-8")
         url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
@@ -53,8 +173,12 @@ data:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            resp.read()
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                resp.read()
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", "replace")[:500]
+            raise RuntimeError(f"Telegram API {exc.code}: {detail}") from exc
 
 
     class Handler(BaseHTTPRequestHandler):
@@ -67,7 +191,8 @@ data:
             body = self.rfile.read(length)
             try:
                 payload = json.loads(body)
-                send_telegram(format_message(payload))
+                for message in format_messages(payload):
+                    send_telegram(message)
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(b"ok")

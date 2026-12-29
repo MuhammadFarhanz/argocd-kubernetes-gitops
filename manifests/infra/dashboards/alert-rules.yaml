@@ -17,7 +17,7 @@ spec:
             severity: warning
           annotations:
             summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is crash-looping"
-            description: "Container {{ $labels.container }} restarted more than 3 times in the last 15 minutes."
+            description: "Container {{ $labels.container }} in pod {{ $labels.namespace }}/{{ $labels.pod }} restarted about {{ $value | printf \"%.1f\" }} times in the last 15 minutes (threshold: more than 3). Check the container logs, exit code, and restart reason."
 
         - alert: PodNotReady
           expr: sum by (namespace, pod) (kube_pod_status_ready{condition="true"}) == 0
@@ -26,7 +26,7 @@ spec:
             severity: warning
           annotations:
             summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is not ready"
-            description: "Pod has been in a non-ready state for more than 10 minutes."
+            description: "Pod {{ $labels.namespace }}/{{ $labels.pod }} has been in a non-ready state for more than 10 minutes. Check pod events, readiness probes, and container status."
 
     - name: kubernetes-nodes
       interval: 60s
@@ -40,7 +40,7 @@ spec:
             severity: warning
           annotations:
             summary: "High memory usage on {{ $labels.nodename }}: {{ $value | printf \"%.1f\" }}% used"
-            description: "Memory utilization on {{ $labels.nodename }} has been above 88% for 5 minutes."
+            description: "Memory utilization on {{ $labels.nodename }} has been above 88% for 5 minutes (currently {{ $value | printf \"%.1f\" }}% used). Check which pods are consuming memory on that node."
 
         - alert: NodeDiskSpaceLow
           expr: |
@@ -51,7 +51,7 @@ spec:
             severity: critical
           annotations:
             summary: "Low disk space on {{ $labels.nodename }}: {{ $value | printf \"%.1f\" }}% free on {{ $labels.mountpoint }}"
-            description: "Only {{ $value | printf \"%.1f\" }}% is free on {{ $labels.mountpoint }} ({{ $labels.device }}) at {{ $labels.nodename }}. On talos-worker1, /var/mnt/longhorn is the local-path data disk (legacy Talos volume name; Longhorn is not installed)."
+            description: "Only {{ $value | printf \"%.1f\" }}% is free on {{ $labels.mountpoint }} ({{ $labels.device }}, {{ $labels.fstype }}) at {{ $labels.nodename }}; the alert triggers below 15% free for 10 minutes. On talos-worker1, /var/mnt/longhorn is the local-path data disk (legacy Talos volume name; Longhorn is not installed)."
 
     - name: stateful-backups
       interval: 5m
@@ -63,4 +63,4 @@ spec:
             severity: critical
           annotations:
             summary: "CloudNativePG collector down in {{ $labels.namespace }}"
-            description: "PostgreSQL cluster metrics collector is unreachable."
+            description: "PostgreSQL cluster metrics collector in namespace {{ $labels.namespace }} (pod {{ $labels.pod }}) is unreachable for 5 minutes. Check the CNPG cluster and its pods."
