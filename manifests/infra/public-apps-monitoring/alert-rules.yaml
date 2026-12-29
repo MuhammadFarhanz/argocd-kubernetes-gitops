@@ -130,8 +130,8 @@ spec:
           labels:
             severity: critical
           annotations:
-            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
-            description: "cert-manager reports certificate {{ $labels.name }} in namespace {{ $labels.namespace }} as not Ready."
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} is not ready"
+            description: "cert-manager reports certificate {{ $labels.name }} in namespace {{ $labels.exported_namespace }} as not Ready."
 
         - alert: CertManagerCertificateExpiringSoon
           expr: (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 < 14
@@ -139,5 +139,5 @@ spec:
           labels:
             severity: warning
           annotations:
-            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | printf \"%.1f\" }} days"
-            description: "cert-manager certificate {{ $labels.name }} in namespace {{ $labels.namespace }} expires in less than 14 days."
+            summary: "Certificate {{ $labels.exported_namespace }}/{{ $labels.name }} expires in {{ $value | printf \"%.1f\" }} days"
+            description: "cert-manager certificate {{ $labels.name }} in namespace {{ $labels.exported_namespace }} expires in less than 14 days."

@@ -630,7 +630,7 @@ data:
                 "uid": "VictoriaMetrics"
               },
               "editorMode": "code",
-              "expr": "count(((kube_deployment_spec_replicas > 0) and (kube_deployment_status_replicas_available < kube_deployment_spec_replicas)))",
+              "expr": "count(((kube_deployment_spec_replicas > 0) and (kube_deployment_status_replicas_available < kube_deployment_spec_replicas))) or vector(0)",
               "instant": true,
               "range": false,
               "refId": "A"
@@ -2071,13 +2071,15 @@ data:
                   "prometheus": true,
                   "service": true,
                   "issuer_group": true,
-                  "issuer_kind": true
+                  "issuer_kind": true,
+                  "namespace": true,
+                  "condition": true
                 },
                 "includeByName": {},
                 "indexByName": {},
                 "renameByName": {
                   "name": "Certificate",
-                  "namespace": "Namespace",
+                  "exported_namespace": "Namespace",
                   "issuer_name": "Issuer",
                   "Value": "Days left"
                 }
