@@ -32,22 +32,26 @@ spec:
       interval: 60s
       rules:
         - alert: NodeMemoryHigh
-          expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 88
+          expr: |
+            (100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 88)
+            * on(instance) group_left(nodename) node_uname_info
           for: 5m
           labels:
             severity: warning
           annotations:
-            summary: "High memory usage on {{ $labels.instance }}"
-            description: "Node memory utilization has been above 88% for 5 minutes."
+            summary: "High memory usage on {{ $labels.nodename }}: {{ $value | printf \"%.1f\" }}% used"
+            description: "Memory utilization on {{ $labels.nodename }} has been above 88% for 5 minutes."
 
         - alert: NodeDiskSpaceLow
-          expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) * 100 < 15
+          expr: |
+            ((node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) * 100 < 15)
+            * on(instance) group_left(nodename) node_uname_info
           for: 10m
           labels:
             severity: critical
           annotations:
-            summary: "Low disk space on {{ $labels.instance }} ({{ $labels.mountpoint }})"
-            description: "Available disk space is below 15%."
+            summary: "Low disk space on {{ $labels.nodename }}: {{ $value | printf \"%.1f\" }}% free on {{ $labels.mountpoint }}"
+            description: "Only {{ $value | printf \"%.1f\" }}% is free on {{ $labels.mountpoint }} ({{ $labels.device }}) at {{ $labels.nodename }}. On talos-worker1, /var/mnt/longhorn is the local-path data disk (legacy Talos volume name; Longhorn is not installed)."
 
     - name: stateful-backups
       interval: 5m

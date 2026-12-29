@@ -28,8 +28,14 @@ data:
             status = alert.get("status", overall)
             name = labels.get("alertname", "Alert")
             severity = labels.get("severity", "unknown")
-            summary = annotations.get("summary") or annotations.get("description") or ""
-            lines.append(f"- [{status.upper()}] {name} ({severity}): {summary}")
+            summary = annotations.get("summary", "")
+            description = annotations.get("description", "")
+            lines.append("")
+            lines.append(f"[{status.upper()}] {name} ({severity})")
+            if summary:
+                lines.append(summary)
+            if description and description != summary:
+                lines.append(description)
         text = "\n".join(lines)
         return text[:3900]
 
