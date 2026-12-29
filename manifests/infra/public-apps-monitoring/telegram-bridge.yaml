@@ -1,12 +1,7 @@
 # Minimal Alertmanager -> Telegram webhook bridge.
 # Reads credentials from Secret monitoring/alertmanager-telegram
-# (keys: bot-token, chat-id) so no tokens are stored in Git.
-# Create/update the secret before relying on notifications:
-#   kubectl -n monitoring create secret generic alertmanager-telegram \
-#     --from-literal=bot-token='<BOT_TOKEN>' \
-#     --from-literal=chat-id='<CHAT_ID>' \
-#     --dry-run=client -o yaml | kubectl apply -f -
-# Then restart the bridge: kubectl -n monitoring rollout restart deploy/telegram-bridge
+# (keys: bot-token, chat-id), populated by the ExternalSecret in
+# external-secret.yaml from Infisical. No tokens are stored in Git.
 apiVersion: v1
 kind: ConfigMap
 metadata:
