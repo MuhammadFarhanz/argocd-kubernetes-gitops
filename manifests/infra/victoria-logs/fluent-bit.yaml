@@ -47,7 +47,8 @@ data:
     [INPUT]
         Name              tail
         Tag               kube.*
-        Path              /var/log/pods/*/*/*.log
+        Path              /var/log/containers/*.log
+        Exclude_Path      /var/log/containers/*_fluent-bit-*.log
         Parser            cri
         DB                /tmp/flb_kube.db
         Mem_Buf_Limit     8MB
