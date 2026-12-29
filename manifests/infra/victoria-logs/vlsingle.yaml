@@ -1,0 +1,42 @@
+apiVersion: operator.victoriametrics.com/v1
+kind: VLSingle
+metadata:
+  name: vl
+  namespace: monitoring
+spec:
+  retentionPeriod: "7d"
+  nodeSelector:
+    kubernetes.io/hostname: talos-worker1
+  storage:
+    storageClassName: local-path
+    accessModes:
+      - ReadWriteOnce
+    resources:
+      requests:
+        storage: 5Gi
+  resources:
+    requests:
+      cpu: 25m
+      memory: 48Mi
+    limits:
+      cpu: 250m
+      memory: 192Mi
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: victoria-logs
+  namespace: monitoring
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: logs.192.168.1.240.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vlsingle-vl
+                port:
+                  number: 9428

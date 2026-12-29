@@ -1,0 +1,29 @@
+{{- if .Values.podDisruptionBudget.enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-fe
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}-fe
+    release: {{ .Release.Name }}
+spec:
+  maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-fe
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ .Release.Name }}-be
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Release.Name }}-be
+    release: {{ .Release.Name }}
+spec:
+  maxUnavailable: {{ .Values.podDisruptionBudget.maxUnavailable }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-be
+{{- end }}

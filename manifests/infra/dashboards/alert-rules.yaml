@@ -1,0 +1,62 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: cluster-production-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: victoria-metrics
+spec:
+  groups:
+    - name: kubernetes-workloads
+      interval: 60s
+      rules:
+        - alert: PodCrashLooping
+          expr: rate(kube_pod_container_status_restarts_total[15m]) * 60 * 15 > 3
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is crash-looping"
+            description: "Container {{ $labels.container }} restarted more than 3 times in the last 15 minutes."
+
+        - alert: PodNotReady
+          expr: sum by (namespace, pod) (kube_pod_status_ready{condition="true"}) == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is not ready"
+            description: "Pod has been in a non-ready state for more than 10 minutes."
+
+    - name: kubernetes-nodes
+      interval: 60s
+      rules:
+        - alert: NodeMemoryHigh
+          expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 88
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High memory usage on {{ $labels.instance }}"
+            description: "Node memory utilization has been above 88% for 5 minutes."
+
+        - alert: NodeDiskSpaceLow
+          expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}) * 100 < 15
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Low disk space on {{ $labels.instance }} ({{ $labels.mountpoint }})"
+            description: "Available disk space is below 15%."
+
+    - name: stateful-backups
+      interval: 5m
+      rules:
+        - alert: CNPGClusterNotHealthy
+          expr: cnpg_collector_up == 0
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: "CloudNativePG collector down in {{ $labels.namespace }}"
+            description: "PostgreSQL cluster metrics collector is unreachable."
