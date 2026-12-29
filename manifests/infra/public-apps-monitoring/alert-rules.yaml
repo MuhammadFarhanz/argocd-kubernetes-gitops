@@ -1,0 +1,143 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: public-apps-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: public-apps-monitoring
+spec:
+  groups:
+    - name: public-apps-uptime
+      interval: 60s
+      rules:
+        - alert: PublicAppProbeFailed
+          expr: probe_success{job="public-apps"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Public app probe failed for {{ $labels.instance }}"
+            description: "Blackbox probe for {{ $labels.instance }} has been failing for more than 2 minutes."
+
+        - alert: PublicAppSlowResponse
+          expr: probe_duration_seconds{job="public-apps"} > 2
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Public app response is slow ({{ $value | humanizeDuration }})"
+            description: "Blackbox probe for {{ $labels.instance }} has taken longer than 2s for 5 minutes."
+
+        - alert: PublicAppCertificateExpiringSoon
+          expr: (probe_ssl_earliest_cert_expiry{job="public-apps"} - time()) / 86400 < 14
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "TLS certificate for {{ $labels.instance }} expires in {{ $value | printf \"%.1f\" }} days"
+            description: "The certificate presented by {{ $labels.instance }} expires in less than 14 days."
+
+        - alert: PublicAppCertificateExpiringCritical
+          expr: (probe_ssl_earliest_cert_expiry{job="public-apps"} - time()) / 86400 < 3
+          for: 1h
+          labels:
+            severity: critical
+          annotations:
+            summary: "TLS certificate for {{ $labels.instance }} expires in {{ $value | printf \"%.1f\" }} days"
+            description: "The certificate presented by {{ $labels.instance }} expires in less than 3 days."
+
+    - name: public-ingress
+      interval: 60s
+      rules:
+        - alert: TraefikHigh5xxRate
+          expr: |
+            sum(rate(traefik_service_requests_total{code=~"5.."}[5m]))
+            /
+            sum(rate(traefik_service_requests_total[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Traefik 5xx error rate is above 5%"
+            description: "More than 5% of requests handled by Traefik have returned 5xx for 5 minutes."
+
+        - alert: TraefikHighLatency
+          expr: |
+            histogram_quantile(0.95,
+              sum by (le, service) (rate(traefik_service_request_duration_seconds_bucket[5m]))
+            ) > 2
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Traefik p95 latency above 2s for {{ $labels.service }}"
+            description: "95th percentile request duration for {{ $labels.service }} has exceeded 2s for 10 minutes."
+
+        - alert: CloudflaredTunnelNoConnections
+          expr: sum(cloudflared_tunnel_ha_connections) == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Cloudflare Tunnel has no active HA connections"
+            description: "All cloudflared replicas report zero tunnel connections for 2 minutes; public apps are unreachable."
+
+        - alert: CloudflaredTunnelReplicaLost
+          expr: min(cloudflared_tunnel_ha_connections) == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "A cloudflared replica has no tunnel connections"
+            description: "At least one cloudflared pod has reported zero tunnel connections for 5 minutes."
+
+        - alert: CloudflaredTunnelRequestErrors
+          expr: sum(rate(cloudflared_tunnel_request_errors[5m])) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Cloudflare Tunnel is returning request errors"
+            description: "Cloudflare Tunnel request error rate has exceeded 0.1/s for 5 minutes."
+
+        - alert: CloudflaredPodRestarts
+          expr: increase(kube_pod_container_status_restarts_total{namespace="cloudflared"}[1h]) > 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "cloudflared pod {{ $labels.pod }} restarted"
+            description: "A cloudflared container restarted more than once in the last hour."
+
+    - name: public-apps-health
+      interval: 60s
+      rules:
+        - alert: DeploymentUnavailable
+          expr: |
+            (kube_deployment_spec_replicas > 0)
+            and
+            (kube_deployment_status_replicas_available < kube_deployment_spec_replicas)
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Deployment {{ $labels.namespace }}/{{ $labels.deployment }} is not fully available"
+            description: "Available replicas are below desired replicas for 10 minutes (Sablier sleeping apps with 0 desired replicas are excluded)."
+
+        - alert: CertManagerCertificateNotReady
+          expr: certmanager_certificate_ready_status{condition="False"} == 1
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} is not ready"
+            description: "cert-manager reports certificate {{ $labels.name }} in namespace {{ $labels.namespace }} as not Ready."
+
+        - alert: CertManagerCertificateExpiringSoon
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 < 14
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in {{ $value | printf \"%.1f\" }} days"
+            description: "cert-manager certificate {{ $labels.name }} in namespace {{ $labels.namespace }} expires in less than 14 days."

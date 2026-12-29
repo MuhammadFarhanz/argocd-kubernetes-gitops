@@ -1,0 +1,186 @@
+# Minimal Alertmanager -> Telegram webhook bridge.
+# Reads credentials from Secret monitoring/alertmanager-telegram
+# (keys: bot-token, chat-id) so no tokens are stored in Git.
+# Create/update the secret before relying on notifications:
+#   kubectl -n monitoring create secret generic alertmanager-telegram \
+#     --from-literal=bot-token='<BOT_TOKEN>' \
+#     --from-literal=chat-id='<CHAT_ID>' \
+#     --dry-run=client -o yaml | kubectl apply -f -
+# Then restart the bridge: kubectl -n monitoring rollout restart deploy/telegram-bridge
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telegram-bridge-script
+  namespace: monitoring
+data:
+  bridge.py: |
+    import json
+    import os
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+    CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+
+
+    def format_message(payload):
+        alerts = payload.get("alerts", [])
+        overall = payload.get("status", "firing")
+        lines = [f"[{overall.upper()}] {len(alerts)} alert(s)"]
+        for alert in alerts:
+            labels = alert.get("labels", {})
+            annotations = alert.get("annotations", {})
+            status = alert.get("status", overall)
+            name = labels.get("alertname", "Alert")
+            severity = labels.get("severity", "unknown")
+            summary = annotations.get("summary") or annotations.get("description") or ""
+            lines.append(f"- [{status.upper()}] {name} ({severity}): {summary}")
+        text = "\n".join(lines)
+        return text[:3900]
+
+
+    def send_telegram(text):
+        data = json.dumps({
+            "chat_id": CHAT_ID,
+            "text": text,
+            "disable_web_page_preview": True,
+        }).encode("utf-8")
+        url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            resp.read()
+
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            if self.path != "/alert":
+                self.send_response(404)
+                self.end_headers()
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            body = self.rfile.read(length)
+            try:
+                payload = json.loads(body)
+                send_telegram(format_message(payload))
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+            except Exception as exc:
+                print(f"telegram bridge error: {exc}", flush=True)
+                self.send_response(500)
+                self.end_headers()
+                self.wfile.write(b"error")
+
+        def do_GET(self):
+            if self.path == "/healthz":
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_message(self, fmt, *args):
+            return
+
+
+    if __name__ == "__main__":
+        HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: telegram-bridge
+  namespace: monitoring
+  labels:
+    app: telegram-bridge
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: telegram-bridge
+  template:
+    metadata:
+      labels:
+        app: telegram-bridge
+    spec:
+      containers:
+        - name: bridge
+          image: python:3.12-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/app/bridge.py"]
+          env:
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+            - name: TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: alertmanager-telegram
+                  key: bot-token
+            - name: TELEGRAM_CHAT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: alertmanager-telegram
+                  key: chat-id
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 65534
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - name: script
+              mountPath: /app
+              readOnly: true
+      volumes:
+        - name: script
+          configMap:
+            name: telegram-bridge-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: telegram-bridge
+  namespace: monitoring
+  labels:
+    app: telegram-bridge
+spec:
+  type: ClusterIP
+  selector:
+    app: telegram-bridge
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

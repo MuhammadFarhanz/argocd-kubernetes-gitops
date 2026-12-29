@@ -149,8 +149,18 @@ spec:
           configMap:
             name: grafana-dashboard-provider
         - name: dashboards
-          configMap:
-            name: grafana-dashboard-cluster-overview
+          projected:
+            sources:
+              - configMap:
+                  name: grafana-dashboard-cluster-overview
+                  items:
+                    - key: cluster-overview.json
+                      path: cluster-overview.json
+              - configMap:
+                  name: grafana-dashboard-public-apps
+                  items:
+                    - key: public-apps.json
+                      path: public-apps.json
 ---
 apiVersion: v1
 kind: Service

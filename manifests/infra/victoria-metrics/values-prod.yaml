@@ -82,8 +82,9 @@ alertmanager:
     ingressClassName: traefik
     hosts:
       - alertmanager.192.168.1.240.nip.io
-  # Replace the default receiver with a webhook (e.g. WhatsApp bridge / ntfy /
-  # Telegram) once your notification endpoint is ready.
+  # Alerts are forwarded to the in-cluster telegram-bridge, which reads the
+  # bot token and chat ID from Secret monitoring/alertmanager-telegram
+  # (keys: bot-token, chat-id). See manifests/infra/public-apps-monitoring.
   config:
     global:
       resolve_timeout: 5m
@@ -94,16 +95,12 @@ alertmanager:
       group_wait: 30s
       group_interval: 5m
       repeat_interval: 12h
-      receiver: "default"
+      receiver: "telegram"
     receivers:
-      - name: "default"
-      # Uncomment below once you add your Telegram Bot Token & Chat ID:
-      # - name: "telegram"
-      #   telegram_configs:
-      #     - bot_token: "<YOUR_BOT_TOKEN>"
-      #       chat_id: 123456789
-      #       parse_mode: "HTML"
-      #       send_resolved: true
+      - name: "telegram"
+        webhook_configs:
+          - url: "http://telegram-bridge.monitoring.svc.cluster.local:8080/alert"
+            send_resolved: true
   spec:
     replicaCount: 1
     resources:
