@@ -14,12 +14,6 @@ kubectl -n nihongokil get cluster,scheduledbackup,backup
 kubectl -n cloudflared get pods
 ```
 
-Headlamp login token:
-
-```bash
-kubectl create token headlamp-admin -n monitoring --duration=720h
-```
-
 Trust the internal CA on a LAN device:
 
 ```bash

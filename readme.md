@@ -8,11 +8,8 @@ My homelab cluster: three Talos Linux VMs on Proxmox, managed with Argo CD using
 
 - [Architecture](docs/architecture.md) — nodes, Argo CD layout, secrets
 - [Networking](docs/networking.md) — LAN, Cloudflare Tunnel, Tailscale, Sablier
-- [Storage & backups](docs/storage-and-data.md) — local-path disk, Garage, Postgres backups
 - [Monitoring](docs/observability.md) — VictoriaMetrics, VictoriaLogs, Telegram alerts
-- [Workloads](docs/workloads.md) — nihongokil, Jellyfin stack, Navidrome stack
 - [Operations](docs/operations.md) — common commands and runbooks
-- [Moving off Longhorn](docs/migrate-off-longhorn.md) — old migration notes
 
 ## Repo layout
 
