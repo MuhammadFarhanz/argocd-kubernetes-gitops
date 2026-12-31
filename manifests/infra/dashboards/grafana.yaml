@@ -28,7 +28,7 @@ data:
         type: prometheus
         uid: VictoriaMetrics
         access: proxy
-        url: http://prometheus-server.monitoring.svc.cluster.local:9090
+        url: http://vmsingle-vm-victoria-metrics-k8s-stack.monitoring.svc.cluster.local:8428
         isDefault: true
         editable: true
       - name: Alertmanager
